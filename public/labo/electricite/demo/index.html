@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le bon moment pour faire tourner vos machines · Labo Enosi Consulting</title>
+<meta name="robots" content="noindex">
+<style>@view-transition{navigation:auto}</style><!-- fondu depuis le catalogue : déclaré avant la feuille commune, pour être actif même quand elle n'est pas encore en cache -->
+<link rel="stylesheet" href="../../commun/labo.css">
+<style>
+/* identité de la démo : nuit bleue, ambre pour l'action ; les prix vont du bleu (bas) au rouge (haut) */
+:root{ --s-bg:#0A1220; --s-accent:#FFC53D; }
+.outil{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:56px;align-items:start;padding:22px 0 34px}
+.outil h1{font-size:34px;line-height:1.14}
+.outil .pastille{margin-bottom:14px}
+.jours{margin:16px 0 4px}
+.scene .reglage{padding:8px 0;border-bottom:1px solid var(--s-line)}
+.scene .reglage label{font-size:15px;font-weight:400;color:var(--s-muted)}
+.scene .reglage label small{font-size:13px}
+.scene .reglage output{color:var(--s-ink);font-size:20px}
+.scene .reglage input[type=range]{accent-color:var(--s-accent);margin:3px 0 0;height:18px}
+.scene .reglage .deux{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.scene .btn{background:none;border-color:var(--s-line);color:var(--s-ink);height:36px;font-size:14px;padding:0 16px}
+.scene .btn:hover{background:rgba(244,241,234,.08)}
+
+/* la journée : une barre par heure, et deux cadres pour le cycle (habituel, conseillé) */
+.titreG{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:15px;color:var(--s-muted)}
+.titreG b{color:var(--s-ink);font-weight:600}
+.jourG{position:relative;height:290px;display:flex;align-items:flex-end;gap:5px;margin-top:44px;border-bottom:1px solid var(--s-line)}
+.jourG .b{flex:1;border-radius:3px 3px 0 0;min-height:2px;height:0;transition:height .8s cubic-bezier(.2,.8,.2,1),opacity .3s;position:relative;z-index:1;opacity:.5}
+.jourG .b.dans{opacity:1}
+.jourG .b span{position:absolute;top:-21px;left:-16px;right:-16px;text-align:center;font-size:13px;color:var(--s-ink);opacity:0;transition:opacity .2s;white-space:nowrap}
+.jourG .b:hover span,.jourG .b.repere span{opacity:1}
+.cadre{position:absolute;top:-34px;bottom:0;border-radius:8px 8px 0 0;pointer-events:none;transition:left .9s cubic-bezier(.3,.7,.2,1),width .4s}
+.cadre.conseil{background:rgba(255,197,61,.13);border:2px solid var(--s-accent);border-bottom:0}
+.cadre.habituel{border:2px dashed rgba(244,241,234,.45);border-bottom:0;top:-6px}
+.cadre em{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.cadre.conseil em{top:-14px;background:var(--s-accent);color:#14110F}
+.cadre.habituel em{bottom:-62px;background:var(--s-bg);color:var(--s-muted);border:1px solid var(--s-line);font-weight:500}
+.moyenne{position:absolute;left:0;right:0;border-top:1px dashed rgba(244,241,234,.35);font-size:13px;color:var(--s-muted);pointer-events:none}
+.moyenne span{position:absolute;right:0;top:-20px}
+.axeH{display:flex;gap:5px;margin-top:6px;font-size:13px;color:var(--s-muted);height:20px}
+.axeH span{flex:1;text-align:center;white-space:nowrap}
+.cleG{display:flex;gap:6px;align-items:center;margin-top:36px;font-size:13px;color:var(--s-muted)}
+.cleG i{display:inline-block;width:110px;height:8px;border-radius:2px;background:linear-gradient(90deg,#1E4F7C,#2A9DB0,#F2C14E,#F28C28,#E8452C);margin:0 6px}
+
+/* les recommandations */
+.recos{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin-top:20px;border-top:1px solid var(--s-line)}
+.reco{padding:14px 0;border-bottom:1px solid var(--s-line)}
+.reco .t{font-size:13px;color:var(--s-muted)}
+.reco strong{display:block;font:600 27px/1.15 'Playfair Display',Georgia,serif;color:var(--s-accent);margin:2px 0 3px}
+.reco p{font-size:14.5px;color:var(--s-muted);line-height:1.45}
+.reco p b{color:var(--s-ink);font-weight:600}
+
+.couts{display:flex;align-items:flex-end;gap:6px;height:260px;margin-top:48px;padding-top:28px;border-bottom:1px solid var(--line)}
+.couts div{flex:1;background:#DAD6CE;border-radius:3px 3px 0 0;position:relative;min-height:2px;transition:height .5s cubic-bezier(.2,.8,.2,1),background .3s}
+.couts div.meilleur{background:var(--accent)}
+.couts div.habituel{background:var(--ink)}
+.couts div.hors{opacity:.35}
+.couts div b{position:absolute;top:-24px;left:-20px;right:-20px;text-align:center;font-size:13px;font-weight:600;opacity:0;white-space:nowrap}
+.couts div.meilleur b,.couts div.habituel b,.couts div:hover b{opacity:1}
+.heures{display:flex;gap:6px;margin-top:8px;font-size:13px;color:var(--muted)}
+.heures span{flex:1;min-width:0;text-align:center;white-space:nowrap}
+.cle{display:flex;gap:24px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--ink2)}
+.cle i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+@media (max-width:900px){
+  .outil{grid-template-columns:1fr;gap:28px}
+  .outil h1{font-size:30px}
+  .jourG{height:220px;gap:2px}.axeH{gap:2px}
+  .recos{grid-template-columns:1fr}
+  .couts{height:200px;gap:3px}.heures{gap:3px}
+  .heures{font-size:11px}
+  .heures span:nth-child(even){visibility:hidden}
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="wrap">
+    <div class="barre">
+      <a class="marque" href="/labo" title="Tous les outils du labo"><span class="retour" aria-hidden="true">←</span><span><b>ENOSI</b> Consulting · Labo</span></a>
+      <div class="date"><i></i>Prix du marché de gros publiés jusqu'au <span id="maj"></span></div>
+    </div>
+    <div class="outil">
+      <div>
+        <div class="pastille">Prix réels de l'électricité en France, heure par heure</div>
+        <h1>Le bon moment pour faire tourner vos machines</h1>
+        <div class="bascule jours" id="jours" role="group" aria-label="Journée étudiée"></div>
+        <div class="reglage"><label for="kw">Puissance du cycle <output id="oKw"></output></label><input id="kw" type="range" min="50" max="5000" step="50" value="500"></div>
+        <div class="reglage"><label for="duree">Durée du cycle <output id="oDuree"></output></label><input id="duree" type="range" min="1" max="12" step="1" value="6"></div>
+        <div class="reglage"><label for="hab">Démarrage habituel <output id="oHab"></output></label><input id="hab" type="range" min="0" max="18" step="1" value="8"></div>
+        <div class="reglage"><label for="pa">L'usine peut tourner <output id="oPlage"></output></label>
+          <div class="deux"><input id="pa" type="range" min="0" max="23" step="1" value="0" aria-label="Début au plus tôt"><input id="pb" type="range" min="1" max="24" step="1" value="24" aria-label="Fin au plus tard"></div></div>
+        <div class="reglage"><label for="sem"><span>Cycles par semaine <small id="quand"></small></span> <output id="oSem"></output></label><input id="sem" type="range" min="1" max="7" step="1" value="5"></div>
+      </div>
+      <div>
+        <div class="titreG"><span id="titreJour"></span><button class="btn" id="rejoue" type="button">Rejouer le décalage</button></div>
+        <div class="jourG" id="jourG"></div>
+        <div class="axeH" id="axeH"></div>
+        <div class="cleG"><span>Prix de l'heure : bas</span><i></i><span>haut</span></div>
+        <div class="recos" id="recos" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section>
+    <h2 id="titreCouts"></h2>
+    <p class="sous" id="sousCouts"></p>
+    <div class="couts" id="couts"></div>
+    <div class="heures" id="heures"></div>
+    <div class="cle"><span><i style="background:var(--accent)"></i>créneau conseillé</span><span><i style="background:var(--ink)"></i>votre démarrage habituel</span><span><i style="background:#DAD6CE;opacity:.35"></i>hors de la plage où l'usine peut tourner</span></div>
+    <p class="formule" id="formule"></p>
+  </section>
+
+  <section>
+    <h2>Hypothèses du calcul</h2>
+    <div class="methode" id="methode"></div>
+  </section>
+
+  <footer>
+    <div>Source des prix : <a href="https://www.smard.de/en/datennutzung">Bundesnetzagentur | SMARD.de</a>, prix « day-ahead » de la zone France, licence CC BY 4.0. Chaque heure est la moyenne de ses quatre quarts d'heure de marché. Relevé du <span id="releve"></span>.</div>
+    <div>Estimation sur des prix réels. Ce simulateur n'est ni un devis ni un conseil en achat d'énergie.</div>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+const PARAM = new URLSearchParams(location.search), E = window.ELEC, $ = id => document.getElementById(id);
+const CALME = matchMedia('(prefers-reduced-motion:reduce)').matches || PARAM.has('fixe');
+const nb = (n, d = 0) => n.toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const dateDe = iso => new Date(iso + 'T12:00');
+const jour = (iso, o = {weekday:'long', day:'numeric', month:'long'}) => dateDe(iso).toLocaleDateString('fr-FR', o);
+const borne = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+
+// ---------- le calcul, et rien d'autre
+// Coût d'un cycle (€) = puissance (kW) × somme des prix des heures du cycle (€/MWh) ÷ 1 000
+const cout = (p, s, D, P) => { let t = 0; for (let h = s; h < s + D; h++) t += p[h]; return P * t / 1000; };
+// Démarrages possibles un jour donné : le cycle tient d'un seul tenant dans la plage où l'usine peut tourner. null si la plage est trop courte.
+const possibles = (p, D, a, b) => { const lo = Math.max(0, a), hi = Math.min(b, p.length) - D; return hi >= lo ? [lo, hi] : null; };
+// Meilleur démarrage : celui dont le cycle coûte le moins, parmi les démarrages possibles.
+const meilleur = (p, D, a = 0, b = 99) => { const f = possibles(p, D, a, b); if (!f) return null; let s0 = f[0], c0 = Infinity;
+  for (let s = f[0]; s <= f[1]; s++) { const c = cout(p, s, D, 1); if (c < c0) { c0 = c; s0 = s; } } return s0; };
+console.assert(cout([10, 20, 30, 40], 1, 2, 1000) === 50 && meilleur([40, 10, 20, 30], 2) === 1 && meilleur([40, 10, 20, 30], 2, 2, 4) === 2 && meilleur([1, 2, 3], 2, 2, 3) === null);
+
+const VAL = E.jours.filter(j => j[1]);            // jours dont la source donne tous les prix
+let iSel = VAL.length - 1;                        // jour étudié : le dernier publié
+const FIN = dateDe(VAL[VAL.length - 1][0]);
+const ANNEE = VAL.filter(j => (FIN - dateDe(j[0])) / 864e5 < 365);   // 12 derniers mois
+const SEMAINE = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+// teinte d'un prix : du bleu au rouge, saturée au 97e centile des 30 derniers jours publiés
+const tous30 = VAL.slice(-30).flatMap(j => j[1]).sort((a, b) => a - b), CHAUD = Math.max(1, tous30[Math.floor(tous30.length * .97)]);
+const NUANCES = [[30, 79, 124], [42, 157, 176], [242, 193, 78], [242, 140, 40], [232, 69, 44]];
+const teinte = p => { const k = borne(p / CHAUD, 0, .9999) * 4, i = Math.floor(k), f = k - i; return 'rgb(' + NUANCES[i].map((c, n) => Math.round(c + (NUANCES[i + 1][n] - c) * f)).join(',') + ')'; };
+
+$('maj').textContent = jour(E.maj, {day:'numeric', month:'long', year:'numeric'});
+$('releve').textContent = new Date(E.releve).toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+// Trois dernières journées publiées ; « aujourd'hui » et « demain » ne s'affichent que si c'est vrai à l'ouverture de la page.
+const auj = new Date(); auj.setHours(12, 0, 0, 0);
+const repere = iso => { const d = Math.round((dateDe(iso) - auj) / 864e5); return d === 0 ? "aujourd'hui" : d === 1 ? 'demain' : d === -1 ? 'hier' : ''; };
+$('jours').innerHTML = VAL.slice(-3).map((j, k) => { const i = VAL.length - 3 + k, r = repere(j[0]);
+  return `<button data-i="${i}" aria-pressed="${i === iSel}">${r ? r[0].toUpperCase() + r.slice(1) : jour(j[0], {weekday:'short', day:'numeric', month:'short'})}</button>`; }).join('');
+$('jours').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; iSel = +b.dataset.i;
+  document.querySelectorAll('#jours button').forEach(x => x.ariaPressed = x === b); dessineJour(); calcule(true); };
+
+// ---------- la journée étudiée : une barre par heure
+function dessineJour() {
+  const p = VAL[iSel][1], haut = Math.max(...p, 1), moy = p.reduce((a, b) => a + b, 0) / p.length;
+  const iMin = p.indexOf(Math.min(...p)), iMax = p.indexOf(Math.max(...p));
+  $('titreJour').innerHTML = `<b>${jour(VAL[iSel][0]).replace(/^./, c => c.toUpperCase())}</b>, prix de chaque heure en € par MWh`;
+  $('jourG').innerHTML = p.map((v, h) => `<div class="b${h === iMin || h === iMax ? ' repere' : ''}" data-h="${Math.max(0, v) / haut * 100}" style="background:${teinte(v)}" title="${h} h : ${nb(v, 2)} €/MWh"><span class="num">${nb(v)} €</span></div>`).join('')
+    + `<div class="moyenne" style="bottom:${Math.max(0, moy) / haut * 100}%"><span>moyenne du jour : ${nb(moy)} €</span></div><div class="cadre habituel" id="cHab"><em></em></div><div class="cadre conseil" id="cBest"><em></em></div>`;
+  $('axeH').innerHTML = p.map((v, h) => `<span>${h % 3 ? '' : h + ' h'}</span>`).join('');
+  const monte = () => document.querySelectorAll('#jourG .b').forEach(b => b.style.height = b.dataset.h + '%');
+  if (CALME) monte(); else requestAnimationFrame(() => requestAnimationFrame(monte));
+}
+// place un cadre sur les heures s à s + D (les barres sont séparées de 5 px)
+const pose = (el, s, D, n) => { el.style.left = `calc(${s} * (100% + 5px) / ${n})`; el.style.width = `calc(${D} * (100% + 5px) / ${n} - 5px)`;
+  // l'étiquette reste dans le graphique : calée à gauche ou à droite quand le cadre touche un bord
+  const em = el.firstChild, g = s + D / 2 < n * .22, d = s + D / 2 > n * .78;
+  em.style.left = g ? '-2px' : d ? 'auto' : '50%'; em.style.right = d ? '-2px' : 'auto'; em.style.transform = g || d ? 'none' : 'translateX(-50%)'; };
+
+let etat = null, minuterie = 0;
+function calcule(rejoue) {
+  const p = VAL[iSel][1], P = +$('kw').value, D = +$('duree').value, N = +$('sem').value;
+  let a = +$('pa').value, b = +$('pb').value; if (b <= a) { b = a + 1; $('pb').value = b; }
+  const f = possibles(p, D, a, b);
+  $('oKw').textContent = nb(P) + ' kW'; $('oDuree').textContent = D + ' h'; $('oPlage').textContent = `de ${a} h à ${b} h`;
+  $('oSem').textContent = N; $('quand').textContent = N === 1 ? '(le lundi)' : N === 2 ? '(lundi et mardi)' : N === 7 ? '(tous les jours)' : `(du lundi au ${SEMAINE[N - 1]})`;
+  const cHab = $('cHab'), cBest = $('cBest');
+  if (!f) {   // la plage est plus courte que le cycle : rien à conseiller
+    $('oHab').textContent = '—'; cHab.style.display = cBest.style.display = 'none';
+    document.querySelectorAll('#jourG .b').forEach(x => x.classList.remove('dans'));
+    $('recos').innerHTML = `<div class="reco" style="grid-column:1/-1"><span class="t">Réglage à revoir</span><p>La plage où l'usine peut tourner (${b - a} h) est plus courte que le cycle (${D} h). Allongez la plage ou raccourcissez le cycle.</p></div>`;
+    $('couts').innerHTML = $('heures').innerHTML = $('formule').innerHTML = ''; $('titreCouts').textContent = 'Coût du cycle selon l\'heure de démarrage'; $('sousCouts').textContent = ''; return;
+  }
+  $('hab').min = f[0]; $('hab').max = f[1]; const H = borne(+$('hab').value, f[0], f[1]); $('oHab').textContent = H + ' h';
+  const s1 = meilleur(p, D, a, b), cu = cout(p, H, D, P), c1 = cout(p, s1, D, P), gain = cu - c1;
+
+  // Sur 12 mois, chaque jour travaillé, avec les prix réels de ce jour-là : coût à l'horaire habituel, au meilleur créneau du jour, et à chaque horaire fixe.
+  let base = 0, quotidien = 0, n = 0; const fixe = {}, cher = new Array(24).fill(0); let n24 = 0;
+  for (const [iso, q] of ANNEE) { if ((dateDe(iso).getDay() + 6) % 7 >= N) continue; const g = possibles(q, D, a, b); if (!g) continue;
+    n++; base += cout(q, borne(H, g[0], g[1]), D, P); quotidien += cout(q, meilleur(q, D, a, b), D, P);
+    for (let s = a; s <= b - D; s++) fixe[s] = (fixe[s] || 0) + cout(q, borne(s, g[0], g[1]), D, P);
+    if (q.length === 24) { n24++; q.map((v, h) => [v, h]).sort((x, y) => y[0] - x[0]).slice(0, 4).forEach(x => cher[x[1]]++); } }
+  const sFixe = +Object.keys(fixe).sort((x, y) => fixe[x] - fixe[y] || x - y)[0], gFixe = base - fixe[sFixe], gQuot = base - quotidien;
+  const part = (g, tot) => tot > 0 ? `, soit ${nb(g / tot * 100, 1)} %` : '';
+  const pires = cher.map((c, h) => [c, h]).sort((x, y) => y[0] - x[0]).slice(0, 3).sort((x, y) => x[1] - y[1]);
+  $('recos').innerHTML = [
+    ['Pour ce jour', gain > .005 ? `${nb(gain)} € de moins` : 'Rien à changer',
+      gain > .005 ? `Lancez le cycle à <b>${s1} h</b> au lieu de ${H} h : ${nb(c1)} € au lieu de ${nb(cu)} €${part(gain, cu)}.` : `Votre horaire habituel (${H} h) est déjà le moins cher de la journée : ${nb(cu)} €.`],
+    ['Sans changer d\'horaire chaque jour', gFixe > .5 ? `${nb(gFixe)} € de moins par an` : 'Horaire déjà bon',
+      gFixe > .5 ? `Démarrez toute l'année à <b>${sFixe} h</b> au lieu de ${H} h. Calculé sur les ${n} cycles des 12 derniers mois${part(gFixe, base)}.` : `Sur 12 mois, ${H} h est déjà le meilleur horaire fixe dans votre plage.`],
+    ['En choisissant le créneau la veille', `${nb(gQuot)} € de moins par an`,
+      `Les prix du lendemain sont publiés vers 13 h. En prenant chaque jour le créneau le moins cher${part(gQuot, base)} du coût d'énergie de ces cycles.`],
+    ['Heures à éviter', pires.map(x => x[1] + ' h').join(', '),
+      `Ce sont les heures le plus souvent parmi les 4 plus chères de la journée : ${pires.map(x => `${x[1]} h, ${nb(x[0] / n24 * 100)} % des jours`).join(' ; ')}.`],
+  ].map(([t, g, x]) => `<div class="reco"><span class="t">${t}</span><strong class="num">${g}</strong><p>${x}</p></div>`).join('');
+
+  // les deux cadres sur la journée : l'horaire habituel (pointillé) et le créneau conseillé (ambre), qui glisse de l'un à l'autre
+  cHab.style.display = cBest.style.display = '';
+  pose(cHab, H, D, p.length); cHab.firstChild.textContent = `Habituel, ${H} h à ${H + D} h : ${nb(cu)} €`; cHab.style.visibility = H === s1 ? 'hidden' : '';
+  cBest.firstChild.textContent = `Conseillé, ${s1} h à ${s1 + D} h : ${nb(c1)} €`;
+  const arrive = () => { pose(cBest, s1, D, p.length); document.querySelectorAll('#jourG .b').forEach((x, h) => x.classList.toggle('dans', h >= s1 && h < s1 + D)); };
+  clearTimeout(minuterie);
+  if (!CALME && (rejoue || !etat) && H !== s1) { cBest.style.transition = 'none'; pose(cBest, H, D, p.length); void cBest.offsetWidth; cBest.style.transition = '';
+    document.querySelectorAll('#jourG .b').forEach((x, h) => x.classList.toggle('dans', h >= H && h < H + D)); minuterie = setTimeout(arrive, etat ? 450 : 1300); }
+  else arrive();
+
+  // coût selon l'heure de démarrage
+  const cs = p.slice(0, p.length - D + 1).map((v, s) => cout(p, s, D, P)), dans = cs.filter((c, s) => s >= f[0] && s <= f[1]), mx = Math.max(...cs, 1);
+  $('titreCouts').textContent = `Coût du cycle selon l'heure de démarrage, ${jour(VAL[iSel][0])}`;
+  $('sousCouts').textContent = `Un cycle de ${D} h à ${nb(P)} kW, lancé à chaque heure possible de la journée. Dans votre plage, l'écart entre la meilleure et la pire heure est de ${nb(Math.max(...dans) - Math.min(...dans))} €.`;
+  $('couts').innerHTML = cs.map((c, s) => `<div class="${s === s1 ? 'meilleur' : s === H ? 'habituel' : ''}${s < f[0] || s > f[1] ? ' hors' : ''}" style="height:${Math.max(0, c) / mx * 100}%" title="Démarrage à ${s} h : ${nb(c, 2)} €"><b class="num">${nb(c)} €</b></div>`).join('');
+  $('heures').innerHTML = cs.map((c, s) => `<span>${s} h</span>`).join('');
+  let somme = 0; for (let h = s1; h < s1 + D; h++) somme += p[h];
+  $('formule').innerHTML = `Calcul du créneau conseillé : <b>${nb(P)} kW</b> × <b>${nb(somme, 2)} €/MWh</b> (somme des prix de ${s1} h à ${s1 + D} h) ÷ 1 000 = <b>${nb(c1, 2)} €</b>. Les montants sur 12 mois refont ce calcul chaque jour travaillé, avec les prix réels de ce jour-là.`;
+  etat = {H, s1};
+}
+for (const id of ['kw', 'duree', 'hab', 'pa', 'pb', 'sem']) $(id).oninput = () => calcule(false);
+$('rejoue').onclick = () => calcule(true);
+dessineJour(); calcule(false);
+
+// ---------- hypothèses
+$('methode').innerHTML = [
+  ["Contrat indexé sur le marché", `Le gain n'existe que si votre prix suit le marché heure par heure. Avec un contrat à prix fixe, décaler la production ne change pas la facture.`],
+  ["Part énergie seulement", `Le calcul porte sur le prix de gros. L'acheminement et les taxes ne sont pas comptés ; ils pèsent aussi sur la facture.`],
+  ["Prix connus la veille", `Le marché fixe chaque jour, vers 13 h, les prix du lendemain. Le créneau se choisit donc à l'avance, pas après coup.`],
+  ["Cycle d'un seul tenant", `Le cycle démarre et finit le même jour, sans coupure. Le coût d'une équipe de nuit ou d'un changement d'organisation n'est pas compté.`],
+].map(([t, x]) => `<div><b>${t}</b>${x}</div>`).join('');
+</script>
+</body>
+</html>

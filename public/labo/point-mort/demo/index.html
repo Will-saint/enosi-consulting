@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le point mort de GTA 6 · Labo Enosi Consulting</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>@view-transition{navigation:auto}</style><!-- fondu depuis le catalogue : déclaré avant la feuille commune, pour être actif même quand elle n'est pas encore en cache -->
+<link rel="stylesheet" href="../../commun/labo.css">
+<style>
+/* identité de la démo : une nuit violette et un coucher de soleil rose, orange, jaune. Aucun logo, aucune image du jeu. */
+:root{ --rose:#FF4FA0; --orange:#FF8E3C; --jaune:#FFD15C; --turquoise:#3FE0D0; --nuit:#150A26;
+  --s-bg:var(--nuit); --s-ink:#FFF4EC; --s-muted:rgba(255,244,236,.74); --s-line:rgba(255,244,236,.16); --s-accent:var(--rose);
+  --soleil:linear-gradient(90deg,var(--rose),var(--orange) 55%,var(--jaune)); }
+.scene{background:radial-gradient(90% 70% at 78% 112%,rgba(255,79,160,.34),rgba(255,142,60,.14) 42%,transparent 72%),var(--nuit)}
+.tete{padding:18px 0 14px}
+.tete .pastille{margin-bottom:12px}
+h1{font:400 46px/1.08 'Anton','Arial Narrow',sans-serif;letter-spacing:.012em;text-transform:uppercase}
+h1 em{background:var(--soleil);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tete .lead{margin-top:10px;font-size:17px;max-width:none}
+.plan{display:grid;grid-template-columns:350px minmax(0,1fr);gap:36px;align-items:start}
+.scene .reglage{padding:7px 0;border-bottom:1px solid var(--s-line)}
+.scene .reglage label{font-size:15px;font-weight:400;color:var(--s-muted)}
+.scene .reglage output{color:var(--s-ink);font:400 21px/1 'Anton',sans-serif;letter-spacing:.02em}
+.scene .reglage input[type=range]{accent-color:var(--rose);margin:3px 0 0;height:18px}
+.scene .statut{border-color:var(--s-line);color:var(--s-muted);font-style:normal;margin:0 0 0 6px;padding:0 8px}
+.scene .statut.off{background:var(--s-ink);border-color:var(--s-ink);color:var(--nuit)}
+details.plus{margin-top:8px}
+details.plus summary{cursor:pointer;font-size:14px;color:var(--s-muted);padding:6px 0}
+details.plus summary:hover{color:var(--s-ink)}
+
+.graphe{position:relative}
+.graphe svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:ew-resize}
+.grille{stroke:rgba(255,244,236,.09)}
+.axe{fill:rgba(255,244,236,.7);font:13px 'DM Sans',sans-serif}
+.titreAxe{fill:rgba(255,244,236,.7);font:13px 'DM Sans',sans-serif}
+.perte{fill:rgba(255,79,160,.13)}
+.profit{fill:url(#gProfit)}
+.fixes{stroke:#FFF4EC;stroke-width:2;stroke-dasharray:7 6;opacity:.85}
+.marge{stroke:url(#gSoleil);stroke-width:6;stroke-linecap:round;fill:none}
+.note,.notePre,.notePm{paint-order:stroke;stroke:var(--nuit);stroke-width:5px;stroke-linejoin:round}
+.note{fill:#FFF4EC;font:500 14px 'DM Sans',sans-serif}
+.zone{fill:rgba(255,244,236,.62);font:400 15px 'Anton',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.preventes{stroke:var(--turquoise);stroke-width:2;stroke-dasharray:3 5}
+.notePre{fill:var(--turquoise);font:600 14px 'DM Sans',sans-serif}
+.pm{fill:var(--nuit);stroke:var(--jaune);stroke-width:4}
+.onde{fill:none;stroke:var(--jaune);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:onde 1.8s ease-out 4}
+@keyframes onde{from{transform:scale(1);opacity:.9}to{transform:scale(3.4);opacity:0}}
+.notePm{fill:var(--jaune);font:400 17px 'Anton',sans-serif;letter-spacing:.04em}
+.curseur{stroke:rgba(255,244,236,.55);stroke-width:1.5}
+.ecart{stroke-width:7;stroke-linecap:round}
+.ecart.gain{stroke:var(--jaune)}.ecart.manque{stroke:var(--rose)}
+.point{fill:#FFF4EC}
+.lecture{position:absolute;left:74px;top:14px;pointer-events:none}
+.lecture span{display:block;font-size:14px;color:var(--s-muted)}
+.lecture strong{display:block;font:400 40px/1.1 'Anton',sans-serif;letter-spacing:.02em}
+.lecture strong.gain{color:var(--jaune)}.lecture strong.manque{color:var(--rose)}
+.ventes{display:flex;align-items:center;gap:14px;margin:2px 0 0 58px;font-size:14px;color:var(--s-muted)}
+.ventes input{flex:1;accent-color:var(--jaune);height:18px;cursor:pointer}
+.ventes output{font:400 18px 'Anton',sans-serif;color:var(--s-ink);letter-spacing:.02em;white-space:nowrap}
+
+.billet{padding:14px 0 26px}
+.billet .titreB{font-size:14px;color:var(--s-muted);margin-bottom:8px}
+.billet .titreB b{color:var(--s-ink)}
+.parts{display:flex;height:40px;border-radius:var(--r-sm);overflow:hidden;gap:2px}
+.parts div{flex:1 1 0;min-width:2px;transition:flex-grow .5s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;padding-left:12px;font:400 17px 'Anton',sans-serif;letter-spacing:.03em;white-space:nowrap;overflow:hidden;color:#FFF4EC}
+.p0{background:#3B2466}.p1{background:#5A2E8C}.p2{background:#8B3FA6}.p3{background:#B5478F}.p4{background:var(--soleil);color:var(--nuit)!important}
+.legendeB{display:flex;gap:6px 22px;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--s-muted)}
+.legendeB i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.legendeB b{color:var(--s-ink);font-weight:600}
+
+.sources{margin-top:32px}
+.src{display:grid;grid-template-columns:1.25fr .85fr 2.4fr;gap:8px 24px;align-items:baseline}
+.src b{font-weight:600}
+.src .val{font-weight:500}
+.src p{margin:0;color:var(--ink2)}
+.src p a{color:var(--accent)}
+@media (max-width:900px){
+  h1{font-size:31px}
+  .plan{grid-template-columns:1fr;gap:16px}
+  .plan > div:last-child{order:-1}
+  .lecture{position:static;margin-bottom:6px}.lecture strong{font-size:30px}
+  .ventes{margin-left:0;flex-wrap:wrap}
+  .parts div{font-size:14px;padding-left:6px}
+  .src{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="wrap">
+    <div class="barre">
+      <a class="marque" href="/labo" title="Tous les outils du labo"><span class="retour" aria-hidden="true">←</span><span><b>ENOSI</b> Consulting · Labo</span></a>
+      <div class="date"><i></i>Sources relevées le 22 novembre 2026</div>
+    </div>
+    <div class="tete">
+      <div class="pastille">Seuil de rentabilité d'un jeu vidéo, simulateur indépendant</div>
+      <h1>GTA 6 : rentable à partir de <em><span class="num" id="pm"></span> millions</em> d'exemplaires</h1>
+      <p class="lead" id="lecture"></p>
+    </div>
+    <div class="plan">
+      <div>
+        <div id="reglages"></div>
+        <details class="plus"><summary>Régler 4 autres hypothèses</summary><div id="reglagesPlus"></div></details>
+      </div>
+      <div>
+        <div class="graphe">
+          <svg id="svg" viewBox="0 0 820 400" role="img" aria-label="Graphique du point mort : la marge cumulée croise les coûts fixes">
+            <defs>
+              <linearGradient id="gSoleil" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF4FA0"/><stop offset=".55" stop-color="#FF8E3C"/><stop offset="1" stop-color="#FFD15C"/></linearGradient>
+              <linearGradient id="gProfit" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF8E3C" stop-opacity=".16"/><stop offset="1" stop-color="#FFD15C" stop-opacity=".5"/></linearGradient>
+            </defs>
+            <g id="dessin"></g>
+          </svg>
+          <div class="lecture"><span id="lv"></span><strong id="lr"></strong><span id="lt"></span></div>
+        </div>
+        <div class="ventes"><label for="ventes">Exemplaires vendus</label><input id="ventes" type="range" min="0" max="60" step="0.5" value="32.5"><output id="oVentes"></output></div>
+      </div>
+    </div>
+    <div class="billet">
+      <div class="titreB">Où vont les <b id="prixB"></b> d'un exemplaire</div>
+      <div class="parts" id="parts"></div>
+      <div class="legendeB" id="legendeB"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section>
+    <h2>Sources des hypothèses</h2>
+    <p class="sous">Take-Two n'a publié ni le budget de développement ni le budget marketing du jeu. Les chiffres qui circulent sans source, comme « 2 milliards de dollars », ne sont pas repris ici. Chaque curseur dit d'où vient sa valeur de départ.</p>
+    <div class="card sources" id="sources"></div>
+    <p class="formule" id="formule"></p>
+    <p class="formule">Le simulateur compte tous les exemplaires au prix de l'édition standard. Take-Two ne publie ni la part de l'édition à 99,99 $, ni la part des ventes en boîte, ni son revenu par exemplaire. Les achats faits dans le jeu ne sont pas comptés.</p>
+  </section>
+
+  <footer>
+    <div>Outil d'analyse indépendant, sans lien avec Rockstar Games ni Take-Two Interactive. Grand Theft Auto est une marque de Take-Two Interactive Software.</div>
+    <div>Estimation pédagogique : ce n'est ni une information financière ni un conseil d'investissement.</div>
+  </footer>
+</div>
+
+<script>
+const PARAM = new URLSearchParams(location.search), $ = id => document.getElementById(id);
+const CALME = matchMedia('(prefers-reduced-motion:reduce)').matches || PARAM.has('fixe');
+const nb = (n, d = 0) => n.toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d});
+const usd = x => nb(x, 2) + ' $', mds = m => Math.abs(m) >= 1000 ? nb(m / 1000, 2) + ' Md$' : nb(m) + ' M$', pc = x => nb(x, x % 1 ? 1 : 0) + ' %';
+const PREVENTES = 32.5;  // millions d'exemplaires vendus avant la sortie, communiqué Take-Two du 20/11/2026
+const L_ = (texte, url) => `<a href="${url}" target="_blank" rel="noopener">${texte}</a>`;
+const TT = 'https://www.take2games.com/ir/news/grand-theft-auto-vi-shatters-entertainment-box-office-records';
+const K10 = 'https://www.sec.gov/Archives/edgar/data/0000946581/000162828026037434/ttwo-20260331.htm';
+
+// [id, libellé, min, max, pas, valeur, format, statut (off = officiel, presse, hyp = hypothèse), origine, sur le premier écran ?]
+const REGLAGES = [
+  ['dev', 'Budget de développement', 500, 3000, 50, 1250, mds, 'presse', `Fourchette de 1 à 1,5 Md$ rapportée par ${L_('IGN, le 6 mai 2026', 'https://finance.yahoo.com/markets/stocks/articles/gta-6-estimated-cost-two-105031120.html')}, d'après des analystes non nommés. Milieu de fourchette.`, 1],
+  ['mkt', 'Budget marketing', 0, 1000, 25, 300, mds, 'hyp', `Aucun chiffre publié. Hypothèse d'Enosi, à modifier.`, 1],
+  ['prix', 'Prix public', 59.99, 99.99, 5, 79.99, usd, 'off', `Prix de l'édition standard affiché sur la ${L_('boutique PlayStation', 'https://store.playstation.com/en-us/concept/10000730')}, relevé le 22 novembre 2026.`, 1],
+  ['num', 'Part en téléchargement', 30, 100, 1, 78, pc, 'hyp', `Repère de 78 % attribué par la presse à Sony, pour les jeux complets vendus sur PlayStation au trimestre clos fin septembre 2026. Le document de Sony n'a pas pu être consulté : à lire comme une hypothèse.`, 1],
+  ['com', 'Commission des boutiques', 10, 35, 1, 30, pc, 'presse', `Taux d'usage rapporté par ${L_('la presse et les pièces du procès Epic', 'https://www.theverge.com/2021/5/2/22415712/microsoft-xbox-store-cut-epic-games-court-documents')}. Sony et Microsoft ne le publient pas.`, 1],
+  ['tva', 'Taxe moyenne comprise dans le prix', 0, 20, 1, 8, pc, 'hyp', `Les prix américains s'affichent hors taxe, les prix européens TVA comprise. La répartition mondiale n'est pas publiée : hypothèse d'Enosi.`, 0],
+  ['phy', 'Coûts d\'un exemplaire en boîte', 20, 60, 1, 40, pc, 'hyp', `Marge du magasin, fabrication, transport et redevance console, en part du prix hors taxe. Aucune source fiable : hypothèse d'Enosi.`, 0],
+  ['roy', 'Intéressement versé aux studios', 0, 20, .1, 6.3, pc, 'off', `« Internal royalties » : 6,3 % du chiffre d'affaires du groupe Take-Two sur l'exercice 2026 (${L_('rapport annuel 10-K', K10)}). Moyenne du groupe, pas du jeu.`, 0],
+  ['rem', 'Exemplaires remboursés', 0, 10, .5, 0, pc, 'hyp', `Aucun taux publié. Hypothèse d'Enosi.`, 0],
+];
+const STATUT = {off: ['off', 'Officiel'], presse: ['', 'Presse'], hyp: ['hyp', 'Hypothèse']};
+const ligne = ([id, lib, min, max, pas, v, , st]) => `<div class="reglage"><label for="${id}"><span>${lib}<i class="statut ${STATUT[st][0]}">${STATUT[st][1]}</i></span> <output id="o_${id}"></output></label><input id="${id}" type="range" min="${min}" max="${max}" step="${pas}" value="${v}"></div>`;
+$('reglages').innerHTML = REGLAGES.filter(r => r[9]).map(ligne).join('');
+$('reglagesPlus').innerHTML = REGLAGES.filter(r => !r[9]).map(ligne).join('');
+
+// Le modèle, en dollars par exemplaire. C'est la seule formule de la page.
+function modele(h) {
+  const ht = h.prix / (1 + h.tva / 100);                                   // prix hors taxe
+  const net = ht * (h.num / 100 * (1 - h.com / 100) + (1 - h.num / 100) * (1 - h.phy / 100));  // après boutiques et magasins
+  const royalties = net * h.roy / 100, rembourse = (net - royalties) * h.rem / 100;
+  const marge = net - royalties - rembourse;                               // ce qui reste à l'éditeur
+  return {ht, net, royalties, rembourse, marge, fixes: h.dev + h.mkt, pm: (h.dev + h.mkt) / marge};  // fixes en M$, donc pm en millions d'exemplaires
+}
+{ const m = modele({dev: 1000, mkt: 0, prix: 100, tva: 0, num: 100, com: 30, phy: 0, roy: 0, rem: 0}); console.assert(Math.abs(m.marge - 70) < 1e-9 && Math.abs(m.pm - 1000 / 70) < 1e-9); }
+
+// ---------- état : la cible (valeurs exactes) et le courant (ce qui est dessiné, qui rejoint la cible en douceur)
+let M, cible = null, cur = null, bouge = true, ventes = PREVENTES;
+const xmaxDe = pm => [50, 60, 80, 100, 120, 160, 200, 300, 500].find(x => x >= Math.max(60, pm * 1.5)) || 800;
+function calcule() {
+  const h = {}; for (const [id, , , , , , f] of REGLAGES) { h[id] = +$(id).value; $('o_' + id).textContent = f(h[id]); }
+  M = modele(h);
+  cible = {marge: M.marge, fixes: M.fixes, xmax: xmaxDe(M.pm)};
+  if (!cur) cur = {...cible};
+  $('ventes').max = cible.xmax; if (ventes > cible.xmax) ventes = cible.xmax;
+  const manque = M.pm - PREVENTES;
+  $('lecture').innerHTML = `Un exemplaire vendu <b>${usd(h.prix)}</b> laisse <b>${usd(M.marge)}</b> à l'éditeur, pour <b>${mds(M.fixes)}</b> de coûts fixes. Take-Two a annoncé 32,5 millions d'exemplaires vendus avant la sortie du 19 novembre 2026 : `
+    + (manque <= 0 ? `le point mort était <b>franchi avant le premier jour</b>.` : `il manquait encore <b>${nb(manque, 1)} million${manque >= 2 ? 's' : ''}</b> d'exemplaires le jour de la sortie.`);
+  // le billet : où va le prix d'un exemplaire
+  const parts = [['Taxes', h.prix - M.ht], ['Boutiques et magasins', M.ht - M.net], ['Studios', M.royalties], ['Remboursements', M.rembourse], ['Reste à l\'éditeur', M.marge]];
+  console.assert(Math.abs(parts.reduce((s, p) => s + p[1], 0) - h.prix) < 1e-9);   // les parts refont bien le prix
+  $('prixB').textContent = usd(h.prix);
+  $('parts').innerHTML = parts.map((p, i) => [...p, i]).filter(p => p[1] > 1e-9).map(([n, v, i]) => `<div class="p${i}" style="flex-grow:${v}" title="${n} : ${usd(v)}">${v / h.prix > .07 ? usd(v) : ''}</div>`).join('');
+  $('legendeB').innerHTML = parts.filter(p => p[1] > 0).map(([n, v]) => `<span><i class="p${parts.findIndex(p => p[0] === n)}"></i>${n} <b class="num">${usd(v)}</b></span>`).join('');
+  $('formule').innerHTML = `Point mort = coûts fixes ÷ marge par exemplaire = <b>${nb(M.fixes)} M$</b> ÷ <b>${usd(M.marge)}</b> = <b>${nb(M.pm, 1)} millions</b> d'exemplaires. `
+    + `Marge = prix hors taxe (${usd(M.ht)}), moins la part des boutiques et des magasins (${usd(M.ht - M.net)}), moins l'intéressement des studios (${usd(M.royalties)})${M.rembourse ? `, moins les remboursements (${usd(M.rembourse)})` : ''}.`;
+  bouge = true;
+}
+for (const [id] of REGLAGES) $(id).oninput = calcule;
+$('ventes').oninput = () => { ventes = +$('ventes').value; bouge = true; };
+
+// ---------- le graphique du point mort
+let W = 820, H = 400, G = 58;   // cadre du dessin, recalculé à la largeur réelle : les textes gardent leur taille au téléphone
+const D = 18, T = 22, B = 40;
+const svg = $('svg'), dessin = $('dessin');
+function dessine(prog) {
+  W = Math.max(300, svg.clientWidth || 820); const etroit = W < 560; H = Math.round(W * (etroit ? .82 : .488)); G = 58;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const m = cur.marge, F = cur.fixes, xm = cur.xmax, pm = F / m, ymax = Math.max(F * 1.35, m * xm) * 1.04;
+  const X = v => G + v / xm * (W - G - D), Y = d => H - B - d / ymax * (H - T - B);
+  const pasY = [250, 500, 1000, 2000, 5000].find(p => ymax / p <= 6) || 10000, pasX = [10, 20, 25, 50, 100].find(p => xm / p <= 6.5) || 200;
+  let g = '';
+  for (let d = 0; d <= ymax; d += pasY) g += `<line class="grille" x1="${G}" x2="${W - D}" y1="${Y(d)}" y2="${Y(d)}"/><text class="axe" x="${G - 10}" y="${Y(d) + 4}" text-anchor="end">${d ? (d >= 1000 ? nb(d / 1000, d % 1000 ? 1 : 0) + ' Md$' : d + ' M$') : '0'}</text>`;
+  for (let v = 0; v <= xm + .01; v += pasX) g += `<text class="axe" x="${X(v)}" y="${H - B + 22}" text-anchor="middle">${v ? v + ' M' : '0'}</text>`;
+  g += `<text class="titreAxe" x="${W - D}" y="${H - 2}" text-anchor="end">${etroit ? '' : "millions d'exemplaires vendus"}</text>`;
+  const xe = xm * prog, xp = Math.min(pm, xe);   // à l'arrivée, la droite de marge se trace de gauche à droite
+  g += `<polygon class="perte" points="${X(0)},${Y(0)} ${X(0)},${Y(F)} ${X(xp)},${Y(F)} ${X(xp)},${Y(m * xp)}"/>`;
+  if (xe > pm) g += `<polygon class="profit" points="${X(pm)},${Y(F)} ${X(xe)},${Y(m * xe)} ${X(xe)},${Y(F)}"/>`;
+  if (prog > .5 && !etroit) { g += `<text class="zone" x="${X(pm * .12)}" y="${Y(F * .72)}">perte</text>`;
+    if (xe > pm * 1.25) g += `<text class="zone" x="${X(pm + (xm - pm) * .62)}" y="${Y(F + (m * xm - F) * .22)}" text-anchor="middle">profit</text>`; }
+  g += `<line class="fixes" x1="${X(0)}" x2="${X(xm)}" y1="${Y(F)}" y2="${Y(F)}"/><text class="note" x="${etroit ? X(0) + 8 : X(xm) - 4}" y="${Y(F) - 10}" text-anchor="${etroit ? 'start' : 'end'}">Coûts fixes : ${mds(F)}</text>`;
+  g += `<line class="marge" x1="${X(0)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(m * xe)}"/>`;
+  if (prog >= 1 && !etroit) g += `<text class="note" x="${X(xm * .8)}" y="${Y(m * xm * .8) - 26}" text-anchor="end">Ce que les ventes laissent à l'éditeur</text>`;
+  // ventes annoncées avant la sortie
+  if (PREVENTES <= xm) g += `<line class="preventes" x1="${X(PREVENTES)}" x2="${X(PREVENTES)}" y1="${Y(0)}" y2="${T + 18}"/><text class="notePre" x="${Math.max(G + 104, Math.min(X(PREVENTES), W - D - 104))}" y="${T + 10}" text-anchor="middle">32,5 M vendus avant la sortie</text>`;
+  // le curseur : l'écart entre la droite et les coûts fixes est le profit, ou ce qui manque
+  const v = Math.min(ventes, xm), yv = m * v, ecart = yv - F;
+  g += `<line class="curseur" x1="${X(v)}" x2="${X(v)}" y1="${Y(0)}" y2="${Y(Math.max(yv, F))}"/><line class="ecart ${ecart >= 0 ? 'gain' : 'manque'}" x1="${X(v)}" x2="${X(v)}" y1="${Y(yv)}" y2="${Y(F)}"/><circle class="point" cx="${X(v)}" cy="${Y(yv)}" r="6"/>`;
+  // le point mort
+  if (xe >= pm) g += `<circle class="onde" cx="${X(pm)}" cy="${Y(F)}" r="9"/><circle class="pm" cx="${X(pm)}" cy="${Y(F)}" r="8"/><text class="notePm" x="${X(pm) + 16 > W - 160 ? W - D : X(pm) + 16}" y="${Y(F) + 26}" text-anchor="${X(pm) + 16 > W - 160 ? 'end' : 'start'}">point mort : ${nb(pm, 1)} M</text>`;
+  dessin.innerHTML = g;
+  $('pm').textContent = nb(pm, 1);
+  $('oVentes').textContent = nb(v, 1) + ' M';
+  $('lv').textContent = `À ${nb(v, 1)} millions d'exemplaires`;
+  $('lr').textContent = (ecart >= 0 ? '+ ' : '− ') + mds(Math.abs(ecart)); $('lr').className = ecart >= 0 ? 'gain' : 'manque';
+  $('lt').textContent = ecart >= 0 ? 'de profit, une fois les coûts fixes payés' : 'manquent pour couvrir les coûts fixes';
+}
+calcule();   // fixe la cible avant la première image
+const t0 = performance.now();
+(function image(t) {
+  requestAnimationFrame(image);
+  const prog = CALME ? 1 : Math.min(1, Math.max(0, (t - t0 - 350) / 1500)), doux = 1 - Math.pow(1 - prog, 3);
+  let ecart = 0;
+  for (const k of ['marge', 'fixes', 'xmax']) { const d = cible[k] - cur[k]; ecart = Math.max(ecart, Math.abs(d) / cible[k]); cur[k] = CALME || Math.abs(d) / cible[k] < 1e-4 ? cible[k] : cur[k] + d * .16; }
+  if (!bouge && prog >= 1 && ecart < 1e-4) return;   // rien ne change : on ne redessine pas (l'onde du point mort peut jouer)
+  bouge = prog < 1 || ecart >= 1e-4;
+  dessine(doux);
+})(t0);
+// on peut aussi faire glisser le curseur directement sur le graphique
+const glisse = ev => { if (ev.type === 'pointermove' && !ev.buttons) return; const r = svg.getBoundingClientRect();
+  const v = ((ev.clientX - r.left) - G) / (W - G - D) * cur.xmax; ventes = Math.max(0, Math.min(cur.xmax, Math.round(v * 2) / 2)); $('ventes').value = ventes; bouge = true; };
+svg.addEventListener('pointerdown', glisse); svg.addEventListener('pointermove', glisse);
+addEventListener('resize', () => { bouge = true; });
+
+// ---------- tableau des sources
+$('sources').innerHTML = REGLAGES.map(([ , lib, , , , v, f, st, org]) => `<div class="ligne src"><b>${lib}</b><span class="val">${f(v)} <span class="statut ${STATUT[st][0]}">${STATUT[st][1]}</span></span><p>${org}</p></div>`).join('') + [
+  ['Sortie du jeu', '19 novembre 2026', `PlayStation 5 et Xbox Series, pas de version PC annoncée. ${L_('Communiqué de résultats de Take-Two du 9 novembre 2026', 'https://www.sec.gov/Archives/edgar/data/0000946581/000162828026072175/ttwo2q27earningsrelease.htm')}.`],
+  ['Ventes d\'avant sortie', '32,5 millions d\'exemplaires', `${L_('Communiqué de Take-Two du 20 novembre 2026', TT)}, qui annonce aussi 3,79 Md$ de ventes au détail le premier jour. Ce montant est payé par les joueurs : ce n'est pas le revenu de l'éditeur.`],
+  ['Budget officiel', 'Non publié', `Strauss Zelnick, PDG de Take-Two, le 9 novembre 2026 : « We haven't spoken about budgets at all. » (${L_('transcription de la conférence', 'https://www.fool.com/earnings/call-transcripts/2026/11/10/take-two-ttwo-q2-2027-earnings-call-transcript/')}).`],
+  ['Repère : GTA V', 'Près de 235 millions d\'exemplaires', `Depuis 2013, selon la même conférence. Le ${L_('rapport annuel 10-K', K10)} écrit « over 225 million units ». Son budget n'a jamais été publié non plus.`],
+].map(([a, b, c]) => `<div class="ligne src"><b>${a}</b><span class="val">${b} <span class="statut off">Officiel</span></span><p>${c}</p></div>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chasse aux pépites : l'annonce est-elle au bon prix ?</title>
+<meta name="description" content="Compare une annonce immobilière de l'Hérault ou du Gard aux ventes réelles de sa commune (DVF 2023-2025) : prix au m², médiane, quartiles, verdict prudent.">
+<style>@view-transition{navigation:auto}</style><!-- fondu depuis le catalogue : déclaré avant la feuille commune, pour être actif même quand elle n'est pas encore en cache -->
+<link rel="stylesheet" href="../../commun/labo.css">
+<style>
+:root{--s-accent:#FF7A1A;--o:#FF7A1A;--o-bas:#4a3a30}
+body{background:var(--s-bg)}
+.ecran{min-height:100svh}
+.grille{display:grid;grid-template-columns:440px minmax(0,1fr);grid-template-areas:"tete vue" "form vue" "res vue";grid-template-rows:auto auto 1fr;column-gap:32px;padding-bottom:20px;min-height:calc(100svh - 66px)}
+.tete{grid-area:tete;padding:20px 0 4px}
+.tete h1{font-size:34px;line-height:1.12}
+.tete .lead{margin-top:10px;font-size:15px;max-width:none}
+.formu{grid-area:form;padding:14px 0 0}
+.res{grid-area:res;padding-top:14px;min-height:0}
+.vue{grid-area:vue;min-height:0;display:flex;flex-direction:column;gap:10px;padding-top:6px}
+.carto{position:relative;flex:1;min-height:0}
+.carto .vue3d{position:absolute;inset:0;height:auto;min-height:0;margin:0}
+.annonces{height:272px;display:flex;flex-direction:column;border-top:1px solid var(--s-line);padding-top:8px}
+.ann-tete{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--s-muted);margin-bottom:8px}
+.ann-tete b{color:var(--s-ink)}
+.ann-tete .bascule button{padding:5px 12px;font-size:13px}
+.ann-liste{overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;flex:1;min-height:0;padding-right:4px}
+.ann{text-align:left;font:400 12.5px/1.35 'DM Sans',sans-serif;color:var(--s-muted);background:rgba(244,241,234,.05);border:1px solid var(--s-line);border-radius:var(--r-sm);padding:8px 10px;cursor:pointer;display:block;position:relative}
+.ann:hover{border-color:rgba(244,241,234,.5)}
+.ann[aria-pressed=true]{border-color:var(--o);background:rgba(255,122,26,.12)}
+.ann b{display:block;color:var(--s-ink);font-size:14px;padding-right:62px}
+.ann .eg{position:absolute;right:8px;top:8px;font-weight:700;font-size:13px;color:var(--s-ink)}
+.ann .eg.pep{background:var(--o);color:#14110F;border-radius:999px;padding:0 8px}
+.ann i{font-style:normal;color:var(--s-ink)}
+.ann .tg{font-size:11.5px;margin-top:2px}
+#ecartees{margin-top:4px}
+.barre{padding:14px 0}
+.champ{display:block;margin-bottom:10px}
+.champ>span{display:block;font-size:13px;color:var(--s-muted);margin-bottom:4px}
+.champ input{width:100%;height:42px;border-radius:var(--r-sm);border:1px solid var(--s-line);background:rgba(244,241,234,.06);color:var(--s-ink);font:500 16px 'DM Sans',sans-serif;padding:0 12px}
+.champ input:focus{border-color:var(--o);outline:0}
+.rang{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ligne3{display:flex;gap:10px;align-items:flex-end}
+.ligne3 .champ{flex:1;margin-bottom:10px}
+.ex{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--s-muted);margin-top:2px}
+.ex button{font:500 12.5px 'DM Sans',sans-serif;color:var(--s-ink);background:none;border:1px solid var(--s-line);border-radius:999px;padding:4px 10px;cursor:pointer}
+.ex button:hover{border-color:var(--o)}
+.carte-res{border-top:1px solid var(--s-line);padding-top:14px}
+.gros{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.gros strong{font:600 44px/1 'Playfair Display',Georgia,serif;font-variant-numeric:tabular-nums}
+.gros small{font-size:15px;color:var(--s-muted)}
+.verdict{display:flex;align-items:center;gap:10px;margin:10px 0 6px;font-size:15px}
+.verdict b{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px;border:1px solid var(--s-ink)}
+.verdict b.haut{background:var(--o);border-color:var(--o);color:#14110F}
+.verdict b.mid{background:var(--s-ink);color:var(--s-bg)}
+.chiffres-d{display:grid;grid-template-columns:repeat(3,1fr);margin:6px 0 0;font-size:13px;color:var(--s-muted)}
+.chiffres-d b{display:block;color:var(--s-ink);font:600 19px/1.2 'Playfair Display',Georgia,serif;font-variant-numeric:tabular-nums}
+svg.graph{display:block;width:100%;height:auto;margin-top:8px}
+.note{font-size:12.5px;color:var(--s-muted);margin-top:8px;line-height:1.45}
+.vide{color:var(--s-muted);font-size:15px;padding:8px 0}
+.legende{position:absolute;left:16px;bottom:16px;font-size:12.5px;color:var(--s-muted);pointer-events:auto;display:flex;flex-direction:column;gap:6px;background:rgba(14,21,18,.72);padding:10px 12px;border-radius:var(--r-md)}
+.legende .degrade{height:8px;width:200px;border-radius:4px;background:linear-gradient(90deg,#4a3a30,#FF7A1A)}
+.legende .bornes{display:flex;justify-content:space-between;width:200px}
+.legende .gris i{display:inline-block;width:10px;height:10px;background:#2c322f;border:1px solid var(--s-line);margin-right:6px;vertical-align:-1px}
+.legende button{align-self:flex-start;font:500 12.5px 'DM Sans',sans-serif;color:var(--s-ink);background:none;border:1px solid var(--s-line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.aide{position:absolute;right:16px;top:12px;font-size:12.5px;color:var(--s-muted)}
+.bulle{transform:translate(-50%,-130%)}
+.repli{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--s-muted);padding:32px;text-align:center}
+.claire{background:var(--bg);color:var(--ink)}
+.claire section{padding-top:64px}
+.claire h2{font-size:28px}
+.claire .methode{grid-template-columns:repeat(4,1fr)}
+@media (max-width:900px){
+  .grille{display:flex;flex-direction:column;gap:0;min-height:0}
+  .tete h1{font-size:28px}
+  .vue{order:4;margin:8px 0 0;display:block}
+  .carto{margin:0 -20px}
+  .carto .vue3d{position:relative;height:380px}
+  .legende{position:static;border-radius:0;background:none;padding:8px 20px 0}
+  .aide{top:6px}
+  .annonces{height:auto}
+  .ann-liste{grid-template-columns:1fr;max-height:420px}
+  .res{order:3}
+  .legende .degrade,.legende .bornes{width:150px}
+  .gros strong{font-size:38px}
+  .claire .methode{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="scene ecran">
+<div class="wrap">
+<div class="barre"><a class="marque" href="/labo" title="Tous les outils du labo"><span class="retour" aria-hidden="true">←</span><span><b>ENOSI</b> CONSULTING · LABO</span></a><span class="date"><i></i>Ventes réelles de l'Hérault et du Gard, <span id="periode"></span></span></div>
+<div class="grille">
+  <div class="tete">
+    <h1>Cette annonce est-elle <em>au bon prix</em> ?</h1>
+    <p class="lead">Saisis une annonce : on la compare aux <b id="nbv"></b> ventes réelles de sa commune.</p>
+  </div>
+
+  <form class="formu" id="form" autocomplete="off" onsubmit="return false">
+    <label class="champ"><span>Commune (Hérault ou Gard)</span><input id="commune" list="liste" placeholder="Montpellier, Nîmes, Lattes…" aria-label="Commune"></label>
+    <datalist id="liste"></datalist>
+    <div class="ligne3">
+      <div class="champ"><span>Type de bien</span>
+        <div class="bascule" id="type" role="group" aria-label="Type de bien"><button type="button" data-t="A" aria-pressed="true">Appartement</button><button type="button" data-t="M" aria-pressed="false">Maison</button></div></div>
+    </div>
+    <div class="rang">
+      <label class="champ"><span>Surface (m²)</span><input id="surface" type="number" min="5" max="1000" step="1" inputmode="numeric"></label>
+      <label class="champ"><span>Prix de l'annonce (€)</span><input id="prix" type="number" min="1000" step="1000" inputmode="numeric"></label>
+    </div>
+    <div class="ex"><span>Exemples fictifs :</span><button type="button" data-ex="0">Montpellier</button><button type="button" data-ex="1">Lattes</button><button type="button" data-ex="2">Béziers</button><button type="button" data-ex="3">Nîmes</button></div>
+  </form>
+
+  <div class="res" id="res" aria-live="polite"></div>
+
+  <div class="vue">
+    <div class="carto">
+      <div class="vue3d" id="vue" role="img" aria-label="Carte en relief des communes de l'Hérault et du Gard : hauteur et teinte selon le prix médian au m² des ventes réelles"><div class="bulle" id="bulle"></div></div>
+      <div class="aide">Survole une commune, clique pour la tester, glisse pour tourner</div>
+      <div class="legende" id="legende"></div>
+      <div class="repli" id="repli">Ton navigateur n'affiche pas la 3D. L'outil de comparaison fonctionne quand même.</div>
+    </div>
+    <div class="annonces">
+      <div class="ann-tete"><span><b>Annonces fictives</b> comparées aux ventes réelles</span>
+        <div class="bascule" id="tri" role="group" aria-label="Tri"><button type="button" data-tri="ecart" aria-pressed="true">Plus gros écart</button><button type="button" data-tri="prix" aria-pressed="false">Prix</button></div></div>
+      <div class="ann-liste" id="ann-liste"></div>
+      <p class="note" id="ecartees"></p>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+
+<div class="claire"><div class="wrap">
+<section>
+  <h2>Comment c'est calculé</h2>
+  <div class="methode">
+    <div><b>Les ventes</b>Données ouvertes « Demandes de valeurs foncières » (DGFiP, mises en forme par Etalab) : toutes les ventes de l'Hérault et du Gard enregistrées de <span id="m1"></span> à <span id="m2"></span>.</div>
+    <div><b>Le tri</b>On ne garde que les ventes d'un seul logement (appartement ou maison) avec une surface bâtie. Une vente sur plusieurs lignes ne compte qu'une fois. Les prix hors de 500 à 15 000 €/m² sont écartés.</div>
+    <div><b>La comparaison</b>Prix au m² = prix ÷ surface. On le compare à la médiane et aux quartiles des ventes de la commune, à surface voisine quand il y a assez de ventes.</div>
+    <div><b>Les limites</b>Sous <span id="m3"></span> ventes, aucune médiane n'est affichée. Seuls des totaux par commune sont publiés, jamais une vente ni une adresse. Les prix datent de 2023 à 2025, pas d'aujourd'hui. L'état, l'étage, la vue ne sont pas pris en compte : le verdict est une aide, pas une expertise.</div>
+  </div>
+  <p class="sous" style="margin-top:24px;font-size:14px">Les annonces des exemples et de la liste sont fictives. Les ventes et les contours des communes sont réels.</p>
+</section>
+<footer><span id="src"></span><span>Contours : IGN Admin Express (Licence ouverte).</span></footer>
+</div></div>
+
+<script src="../../defaillances/demo/three.min.js"></script>
+<script src="../../commun/scene3d.js"></script>
+<script src="data.js"></script>
+<script src="carte.js"></script>
+<script src="annonces.js"></script>
+<script>
+const PARAM = new URLSearchParams(location.search);
+const CALME = matchMedia('(prefers-reduced-motion:reduce)').matches || PARAM.has('fixe');
+const $ = id => document.getElementById(id);
+const M = DVF.meta, COM = DVF.c, NOMS = Object.assign({}, CARTE.noms);
+{ const vu = {}; for (const c in NOMS) vu[NOMS[c]] = (vu[NOMS[c]] || 0) + 1;   // homonymes : on précise le département
+  for (const c in NOMS) if (vu[NOMS[c]] > 1) NOMS[c] += c.startsWith('30') ? ' (Gard)' : ' (Hérault)'; }
+const fmt = (n, d = 0) => n.toLocaleString('fr-FR', {maximumFractionDigits: d, minimumFractionDigits: d});
+const mois = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', {month: 'long', year: 'numeric'});
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const parNom = {}; for (const c in NOMS) parNom[norm(NOMS[c])] = c;
+const TYPES = {A: 'Appartement', M: 'Maison'};
+
+$('periode').textContent = mois(M.debut) + ' à ' + mois(M.fin);
+$('nbv').textContent = fmt(M.nb.Appartement + M.nb.Maison);
+$('m1').textContent = mois(M.debut); $('m2').textContent = mois(M.fin); $('m3').textContent = M.min;
+$('src').textContent = 'Ventes : ' + M.source + ', fichiers de ' + mois(M.debut).split(' ')[1] + ' à ' + mois(M.fin).split(' ')[1] + ', relevé du 23/11/2026.';
+$('liste').innerHTML = Object.values(NOMS).sort((a, b) => a.localeCompare(b, 'fr')).map(n => `<option value="${n}">`).join('');
+
+const EXEMPLES = [{c: '34172', t: 'A', s: 62, p: 245000}, {c: '34129', t: 'M', s: 110, p: 520000}, {c: '34032', t: 'A', s: 48, p: 62000}, {c: '30189', t: 'A', s: 55, p: 98000}];
+const etat = {c: null, t: 'A', s: 0, p: 0};
+
+function tranche(t, s) { const b = M.tranches[TYPES[t]]; return s < b[0] ? 0 : s < b[1] ? 1 : s < b[2] ? 2 : 3; }
+function libTr(t, i) { const b = M.tranches[TYPES[t]]; return i === 0 ? `moins de ${b[0]} m²` : i === 3 ? `${b[2]} m² et plus` : `${b[i - 1]} à ${b[i] - 1} m²`; }
+function reference(c, t, s) {
+  const d = COM[c] && COM[c][t]; if (!d) return null;
+  const i = tranche(t, s);
+  if (d.tr[i].med) return {g: d.tr[i], lib: 'ventes de ' + libTr(t, i), tr: true};
+  if (d.all.med) return {g: d.all, lib: 'toutes surfaces', tr: false};
+  return null;
+}
+
+/* ---------- résultat ---------- */
+let tween = null;
+function anime(el, vers, suffixe) {
+  if (CALME) { el.textContent = fmt(vers) + suffixe; return; }
+  const de = +el.dataset.v || vers * .6, t0 = performance.now(); el.dataset.v = vers; cancelAnimationFrame(tween);
+  (function f(t) { const k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(de + (vers - de) * e) + suffixe; if (k < 1) tween = requestAnimationFrame(f); })(t0);
+}
+function graphe(g, pm2) {
+  const W = 400, H = 118, ml = 4, mb = 22, n = g.h.length, bw = (W - 2 * ml) / n, mx = Math.max(...g.h);
+  let s = `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="Répartition des prix au m² des ventes réelles, avec l'annonce">`;
+  g.h.forEach((v, i) => { const h = v / mx * (H - mb - 16), lo = i * M.pasH, dedans = lo + M.pasH > g.q1 && lo < g.q3;
+    s += `<rect x="${ml + i * bw + .6}" y="${H - mb - h}" width="${bw - 1.2}" height="${h}" rx="1.5" fill="${dedans ? 'rgba(244,241,234,.62)' : 'rgba(244,241,234,.2)'}"/>`; });
+  const X = v => ml + Math.min(v, n * M.pasH - 1) / (n * M.pasH) * (W - 2 * ml);
+  s += `<line x1="${X(g.med)}" x2="${X(g.med)}" y1="${H - mb - 4}" y2="${H - mb + 5}" stroke="#F4F1EA" stroke-width="2"/>`;
+  for (const v of [0, 3000, 6000]) s += `<text x="${X(v) + (v ? 0 : 2)}" y="${H - 5}" fill="rgba(244,241,234,.6)" font-size="10.5" text-anchor="${v ? 'middle' : 'start'}">${fmt(v)}</text>`;
+  s += `<text x="${W - 4}" y="${H - 5}" fill="rgba(244,241,234,.6)" font-size="10.5" text-anchor="end">€/m²</text>`;
+  const x = X(pm2), ty = pm2 > 9000 ? 'end' : 'middle';
+  s += `<line x1="${x}" x2="${x}" y1="4" y2="${H - mb}" stroke="#FF7A1A" stroke-width="2.5"/><circle cx="${x}" cy="5" r="4.5" fill="#FF7A1A"/>`;
+  s += `<text x="${Math.min(W - 6, Math.max(6, x + (x > W - 60 ? -10 : 10)))}" y="14" fill="#FF7A1A" font-size="11.5" font-weight="700" text-anchor="${x > W - 60 ? 'end' : 'start'}">annonce</text></svg>`;
+  return s;
+}
+function rend() {
+  const {c, t, s, p} = etat, el = $('res'); el.dataset.c = c || '';
+  if (!c) { el.innerHTML = '<div class="carte-res"><p class="vide">Choisis une commune de l\'Hérault ou du Gard, ou clique sur la carte.</p></div>'; return; }
+  const nom = NOMS[c];
+  if (!(s > 0 && p > 0)) { el.innerHTML = '<div class="carte-res"><p class="vide">Saisis la surface et le prix pour obtenir la comparaison.</p></div>'; return; }
+  const pm2 = p / s, ref = reference(c, t, s);
+  if (!ref) {
+    const d = COM[c] && COM[c][t];
+    el.innerHTML = `<div class="carte-res"><div class="gros"><strong>${fmt(pm2)} €/m²</strong><small>prix de l'annonce</small></div><p class="vide">${nom} : ${d ? d.all.n : 0} vente${d && d.all.n > 1 ? 's' : ''} de ${t === 'A' ? 'appartements' : 'maisons'} sur la période. En dessous de ${M.min}, on n'affiche pas de médiane : elle ne voudrait rien dire. Essaie l'autre type de bien ou une commune voisine.</p></div>`;
+    return;
+  }
+  const g = ref.g, ecart = (pm2 / g.med - 1) * 100;
+  const v = pm2 < g.q1 ? ['Sous le marché', '', `plus bas que 3 ventes sur 4 comparables`] : pm2 > g.q3 ? ['Au-dessus du marché', 'haut', `plus haut que 3 ventes sur 4 comparables`] : ['Dans le marché', 'mid', `dans la fourchette où se font la moitié des ventes`];
+  el.innerHTML = `<div class="carte-res">
+    <div class="gros"><strong id="gros"></strong><small>annonce · ${fmt(p)} € pour ${fmt(s)} m²</small></div>
+    <div class="verdict"><b class="${v[1]}">${v[0]}</b><span>${ecart >= 0 ? '+' : '−'}${fmt(Math.abs(ecart), 0)} % face à la médiane</span></div>
+    <div class="chiffres-d"><div><b>${fmt(g.med)} €/m²</b>médiane réelle</div><div><b>${fmt(g.q1)} – ${fmt(g.q3)}</b>quartiles (€/m²)</div><div><b>${fmt(g.n)}</b>ventes</div></div>
+    ${graphe(g, pm2)}
+    <p class="note">${nom}, ${t === 'A' ? 'appartements' : 'maisons'}, ${ref.lib}${ref.tr ? '' : ' (pas assez de ventes à surface voisine)'}, ${mois(M.debut)} à ${mois(M.fin)}. Verdict : ${v[2]}. Il ne tient pas compte de l'état, de l'étage ni de la vue.</p></div>`;
+  anime($('gros'), pm2, ' €/m²');
+}
+
+/* ---------- carte 3D ---------- */
+const comMeta = {};   // code -> {mesh, cx, cz, med: {A, M}}
+let S = null, groupe = null, hauteurMax = 80;
+const cOrg = new THREE.Color(0x4a3a30), cHaut = new THREE.Color(0xFF7A1A), cGris = new THREE.Color(0x2c322f);
+function medianes(t) { const l = []; for (const c in COM) { const g = COM[c][t] && COM[c][t].all; if (g && g.med) l.push(g.med); } return l.sort((a, b) => a - b); }
+function legende() {
+  const l = medianes(etat.t), p5 = l[Math.floor(l.length * .05)], p95 = l[Math.floor(l.length * .95)];
+  $('legende').innerHTML = `<span>Prix médian au m² (hauteur et teinte), ${etat.t === 'A' ? 'appartements' : 'maisons'}</span><div class="degrade"></div><div class="bornes"><span>${fmt(p5)}</span><span>${fmt(p95)} € et plus</span></div><span class="gris"><i></i>moins de ${M.min} ventes : pas de médiane</span><button type="button" id="tout">Voir tout le département</button>`;
+  return [p5, p95, l[l.length - 1]];
+}
+let colType = null;
+function colore() {
+  colType = etat.t;
+  const [p5, p95, mx] = legende();
+  for (const c in comMeta) { const m = comMeta[c], g = COM[c] && COM[c][etat.t] && COM[c][etat.t].all, med = g && g.med;
+    m.med = med || 0; m.cible = med ? 10 + med / mx * hauteurMax : 3;
+    m.mesh.material.color.copy(med ? cOrg.clone().lerp(cHaut, Math.max(0, Math.min(1, (med - p5) / (p95 - p5)))) : cGris); }
+}
+let vue = {s: 1, x: 0, z: 0}, vueCible = {s: 1, x: 0, z: 0}, etq = null, selMesh = null, survol = null;
+function cible(c) {
+  if (!S) return; vueCible.c = c || null;
+  if (!c || !comMeta[c]) { vueCible = {s: 1, x: 0, z: 0, c: null}; return; }
+  const m = comMeta[c]; vueCible = {s: 1, x: -m.cx * .06, z: -m.cz * .06, c};  // la carte reste entière : on s'approche à peine
+}
+function construit() {
+  const W = CARTE.w, H = CARTE.h; groupe = new THREE.Group(); S.scene.add(groupe);
+  for (const c in CARTE.c) {
+    const shapes = []; let best = 0, cx = 0, cz = 0;
+    for (const poly of CARTE.c[c]) {
+      const pts = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new THREE.Vector2(r[i] - W / 2, -(r[i + 1] - H / 2))); return o; };
+      const sh = new THREE.Shape(pts(poly[0])); for (const h of poly.slice(1)) sh.holes.push(new THREE.Path(pts(h))); shapes.push(sh);
+      const o = poly[0]; let a = 0, gx = 0, gy = 0;
+      for (let i = 0; i < o.length; i += 2) { const j = (i + 2) % o.length, f = o[i] * o[j + 1] - o[j] * o[i + 1]; a += f; gx += (o[i] + o[j]) * f; gy += (o[i + 1] + o[j + 1]) * f; }
+      if (Math.abs(a) > best) { best = Math.abs(a); cx = gx / (3 * a) - W / 2; cz = gy / (3 * a) - H / 2; }
+    }
+    const geo = new THREE.ExtrudeGeometry(shapes, {depth: 1, bevelEnabled: false});
+    const mat = new THREE.MeshStandardMaterial({color: 0x2c322f, roughness: .85, metalness: 0});
+    const mesh = new THREE.Mesh(geo, mat); mesh.rotation.x = -Math.PI / 2; mesh.castShadow = mesh.receiveShadow = true; mesh.userData.code = c; mesh.scale.z = .01;
+    mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 40), new THREE.LineBasicMaterial({color: 0x0E1512, transparent: true, opacity: .55})));
+    groupe.add(mesh); comMeta[c] = {mesh, cx, cz, cible: 3, cur: .01, med: 0};
+  }
+  colore();
+  const bulle = $('bulle'), boite = $('vue'), maxi = Object.values(comMeta).map(m => m.mesh);
+  let n = 0, jeu = false; const xy = {x: 0, y: 0};
+  boite.addEventListener('pointerdown', e => { xy.x = e.clientX; xy.y = e.clientY; });
+  boite.addEventListener('pointerup', e => { if (Math.hypot(e.clientX - xy.x, e.clientY - xy.y) < 6) { const h = S.pointe(maxi); if (h) choisit(h.object.userData.code); } });
+  S.surImage.push((dt) => {
+    if (!jeu) { jeu = true; }
+    const lerp = (a, b, k) => CALME ? b : a + (b - a) * k;
+    vue.s = lerp(vue.s, vueCible.s, .07); vue.x = lerp(vue.x, vueCible.x, .07); vue.z = lerp(vue.z, vueCible.z, .07);
+    groupe.scale.set(vue.s, 1, vue.s); groupe.position.set(vue.x, 0, vue.z);
+    for (const c in comMeta) { const m = comMeta[c];
+      const vague = CALME ? 1 : Math.max(0, Math.min(1, (dt - 300 - (m.cx / W + .5) * 900) / 1100)), w = 1 - Math.pow(1 - vague, 3);
+      m.cur = lerp(m.cur, Math.max(.01, m.cible * w), .14); m.mesh.scale.z = m.cur;
+      m.mesh.material.emissive.setScalar(c === etat.c ? .3 : c === survol ? .16 : 0); }
+    if (etq && comMeta[etat.c]) { const m = comMeta[etat.c]; etq.pos.set(m.cx, m.cur + 8, m.cz); groupe.updateMatrixWorld(); groupe.localToWorld(etq.pos); }
+    if (++n % 3) return;
+    const h = S.pointe(maxi); survol = h ? h.object.userData.code : null;
+    boite.style.cursor = survol ? 'pointer' : '';
+    if (survol) { bulle.innerHTML = bulleHtml(survol); bulle.style.left = Math.max(120, Math.min(boite.clientWidth - 120, S.souris.x)) + 'px'; bulle.style.top = S.souris.y + 'px'; bulle.style.opacity = 1; }
+    else bulle.style.opacity = 0;
+  });
+}
+function ligneT(c, t) { const g = COM[c] && COM[c][t] && COM[c][t].all; return g ? (g.med ? `${fmt(g.med)} €/m² <span style="opacity:.65">(${fmt(g.n)} ventes)</span>` : `pas de médiane <span style="opacity:.65">(${g.n} vente${g.n > 1 ? 's' : ''})</span>`) : 'aucune vente'; }
+function bulleHtml(c) { return `<b>${NOMS[c]}</b><br>Appartements : ${ligneT(c, 'A')}<br>Maisons : ${ligneT(c, 'M')}`; }
+
+/* ---------- annonces fictives ---------- */
+const parVille = {}; for (const c in CARTE.noms) parVille[norm(CARTE.noms[c]) + c.slice(0, 2)] = c;
+const LISTE = [], ECARTEES = [];
+for (const a of ANNONCES) {
+  const c = parVille[norm(a.ville) + a.dep], t = a.type === 'flat' ? 'A' : 'M', ref = c && reference(c, t, a.surface);
+  if (!ref) { ECARTEES.push(a); continue; }
+  const pm2 = a.prix / a.surface, g = ref.g;
+  LISTE.push(Object.assign({}, a, {c, t, pm2, med: g.med, ecart: (pm2 / g.med - 1) * 100, pepite: pm2 < g.q1}));
+}
+$('ecartees').textContent = (ECARTEES.length ? `${ECARTEES.length} annonce(s) écartée(s) : commune sans assez de ventes. ` : '') + `Pépite = prix au m² sous le 1er quartile des ventes réelles de même type et de même surface. Les ${LISTE.length} annonces sont fictives ; les ventes sont réelles.`;
+let tri = 'ecart';
+function liste() {
+  const l = LISTE.slice().sort(tri === 'ecart' ? (a, b) => a.ecart - b.ecart : (a, b) => a.prix - b.prix);
+  $('ann-liste').innerHTML = l.map(a => `<button type="button" class="ann" data-id="${a.id}" aria-pressed="${a.id === etat.ad}"><span class="eg ${a.pepite ? 'pep' : ''} num">${a.ecart >= 0 ? '+' : '−'}${fmt(Math.abs(a.ecart))} %</span><b>${a.ville}</b>${a.t === 'A' ? 'Appart.' : 'Maison'} · ${a.surface} m²<br><i>${fmt(a.prix)} €</i> · ${fmt(a.pm2)} €/m²<div class="tg">${[a.pepite ? 'Pépite' : '', a.a_renover ? 'À rénover' : '', a.baisse ? 'Prix en baisse' : '', 'DPE ' + a.dpe].filter(Boolean).join(' · ')}</div></button>`).join('');
+  $('ann-liste').querySelectorAll('.ann').forEach(b => b.onclick = () => { const a = LISTE.find(x => x.id === b.dataset.id); applique({c: a.c, t: a.t, s: a.surface, p: a.prix, ad: a.id}); });
+}
+document.querySelectorAll('#tri button').forEach(b => b.onclick = () => { tri = b.dataset.tri; document.querySelectorAll('#tri button').forEach(x => x.setAttribute('aria-pressed', x === b)); liste(); });
+const pins = [];
+function pose() {   // un repère par annonce, posé sur sa commune ; plusieurs annonces dans une commune = petit cercle
+  const nb = {}; for (const a of LISTE) nb[a.c] = (nb[a.c] || 0) + 1;
+  const k = {}, geo = new THREE.ConeGeometry(4.5, 15, 10); geo.rotateX(Math.PI);
+  for (const a of LISTE) { const i = k[a.c] = (k[a.c] || 0) + 1, ang = i / nb[a.c] * 6.283, r = nb[a.c] > 1 ? 7 : 0;
+    const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({color: 0xF4F1EA})); groupe.add(mesh);
+    pins.push({id: a.id, c: a.c, mesh, dx: Math.cos(ang) * r, dz: Math.sin(ang) * r}); }
+}
+function majPins() { for (const p of pins) { const sel = p.id === etat.ad; p.sel = sel; p.mesh.material.color.set(sel ? 0xFF7A1A : 0xF4F1EA); p.mesh.scale.setScalar(sel ? 1.7 : 1); } }
+
+/* ---------- saisie : tout passe par applique(), qui met d'accord panneau, carte, étiquette, caméra, liste et repères ---------- */
+function applique(e, garde) {
+  Object.assign(etat, {ad: null}, e);
+  if (!garde) $('commune').value = etat.c ? NOMS[etat.c] : '';
+  $('surface').value = etat.s || ''; $('prix').value = etat.p || '';
+  document.querySelectorAll('#type button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === etat.t));
+  if (S) { colore(); majEtq(); cible(etat.c); majPins(); }
+  rend(); document.querySelectorAll('.ann').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === etat.ad));
+}
+function majEtq() {
+  if (!S) return; const g = etat.c && COM[etat.c] && COM[etat.c][etat.t] && COM[etat.c][etat.t].all;
+  if (!etq) { etq = S.etiquette('', new THREE.Vector3(), 'haut'); etq.el.classList.add('vu'); }
+  etq.el.dataset.c = etat.c || ''; etq.el.firstChild.innerHTML = etat.c ? `<b>${NOMS[etat.c]}</b>${g && g.med ? fmt(g.med) + ' €/m²' : 'pas de médiane'}` : ''; etq.el.style.display = etat.c ? '' : 'none';
+}
+function choisit(c) { applique({c, t: etat.t, s: etat.s, p: etat.p}); }
+$('commune').addEventListener('input', e => { const c = parNom[norm(e.target.value)]; if (c) applique({c, t: etat.t, s: etat.s, p: etat.p}, true); });
+$('commune').addEventListener('change', e => { if (!parNom[norm(e.target.value)]) e.target.value = etat.c ? NOMS[etat.c] : ''; });
+$('surface').addEventListener('input', e => applique({c: etat.c, t: etat.t, s: +e.target.value, p: etat.p}, true));
+$('prix').addEventListener('input', e => applique({c: etat.c, t: etat.t, s: etat.s, p: +e.target.value}, true));
+document.querySelectorAll('#type button').forEach(b => b.onclick = () => applique({c: etat.c, t: b.dataset.t, s: etat.s, p: etat.p}));
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => applique(EXEMPLES[+b.dataset.ex]));
+document.addEventListener('click', e => { if (e.target.id === 'tout') applique({c: null, t: etat.t, s: etat.s, p: etat.p}); });   // « Voir tout » : plus aucune commune mise en avant
+
+try {
+  S = scene3D($('vue'), {vise: [-55, 10, 10], dist: 1500, largeur: 2000, elevation: [86, 60], azimut: -.12, calme: CALME});
+  S.scene.fog = new THREE.Fog(new THREE.Color(S.css('--s-bg')), 1800, 3400);
+  construit(); pose();
+  S.surImage.push(() => { for (const p of pins) { const m = comMeta[p.c]; p.mesh.position.set(m.cx + p.dx, m.cur + 11, m.cz + p.dz); } });
+} catch (e) { S = null; $('repli').style.display = 'flex'; console.warn(e.message); }
+liste();
+const dep = PARAM.get('ex'); applique(EXEMPLES[dep ? +dep : 0]);
+if (PARAM.has('ad')) applique((a => ({c: a.c, t: a.t, s: a.surface, p: a.prix, ad: a.id}))(LISTE[+PARAM.get('ad')]));
+if (S) { if (CALME) cible(etat.c); else setTimeout(() => cible(etat.c), 2600); }
+
+if (PARAM.has('test')) setTimeout(() => {
+  const sorties = [], ok = (nom, c, t) => {
+    const vue = {panneau: $('res').dataset.c || null, etiquette: (etq && etq.el.dataset.c) || null, camera: vueCible.c || null, type: colType};
+    const bout = document.querySelector('#type [aria-pressed=true]').dataset.t, pb = [];
+    for (const k of ['panneau', 'etiquette', 'camera']) if (vue[k] !== c) pb.push(k + '=' + vue[k]);
+    if (vue.type !== t || bout !== t) pb.push('type carte=' + vue.type + ' bouton=' + bout);
+    for (const code in comMeta) { const g = COM[code] && COM[code][t] && COM[code][t].all, att = g && g.med || 0; if (comMeta[code].med !== att) { pb.push('teinte ' + code); break; } }
+    sorties.push((pb.length ? 'ECHEC ' : 'ok    ') + nom + ' ' + pb.join(' '));
+  };
+  const clic = q => document.querySelector(q).click(), saisie = v => { const i = $('commune'); i.value = v; i.dispatchEvent(new Event('input')); };
+  const sans = Object.keys(comMeta).find(c => !(COM[c] && COM[c].M && COM[c].M.all.med) && !(COM[c] && COM[c].A && COM[c].A.all.med));
+  ok('1 depart Montpellier appartement', '34172', 'A');
+  clic('#type [data-t=M]'); ok('2 bascule maison', '34172', 'M');
+  saisie('Nîmes'); ok('3 saisie Nîmes', '30189', 'M');
+  choisit(sans); ok('4 clic commune sans mediane ' + sans, sans, 'M');
+  clic('[data-ex="2"]'); ok('5 exemple Béziers', '34032', 'A');
+  clic('[data-ex="1"]'); ok('6 exemple Lattes maison', '34129', 'M');
+  saisie('Mons (Gard)'); ok('7 homonyme Gard', '30173', 'M');
+  saisie('Mons (Hérault)'); ok('8 homonyme Hérault', '34160', 'M');
+  clic('#tout'); ok('9 voir tout', null, 'M');
+  clic('#type [data-t=A]'); ok('10 apres vue ensemble, bascule appartement', null, 'A');
+  clic('[data-ex="3"]'); ok('11 exemple Nîmes', '30189', 'A');
+  clic('#type [data-t=M]'); clic('#tout'); clic('#type [data-t=A]'); choisit('34172'); ok('12 maison, tout, appartement, clic Montpellier', '34172', 'A');
+  const ann = i => document.querySelectorAll('.ann')[i], idAnn = () => { const p = pins.find(x => x.sel); return p ? p.id : null; };
+  const vu = (nom, id) => { const act = document.querySelector('.ann[aria-pressed=true]'); const a = act ? act.dataset.id : null; sorties.push((a === id && idAnn() === id ? 'ok    ' : 'ECHEC ') + nom + ' carte+liste annonce=' + a + '/' + idAnn()); };
+  ann(0).click(); { const a = LISTE.find(x => x.id === ann(0).dataset.id); ok('13 clic annonce ' + a.id + ' ' + a.ville, a.c, a.t); vu('13b', a.id); }
+  ann(13).click(); { const a = LISTE.find(x => x.id === ann(13).dataset.id); ok('14 clic annonce ' + a.id + ' ' + a.ville, a.c, a.t); vu('14b', a.id); }
+  clic('#tri [data-tri=prix]'); ann(2).click(); { const a = LISTE.find(x => x.id === ann(2).dataset.id); ok('15 tri prix puis annonce ' + a.id, a.c, a.t); vu('15b', a.id); }
+  saisie('Lattes'); ok('16 saisie après annonce', '34129', LISTE.find(x => x.id === idAnn()) ? 'A' : etat.t); vu('16b annonce désélectionnée', null);
+  clic('#tout'); ok('17 voir tout', null, etat.t); vu('17b', null);
+  const d = document.createElement('pre'); d.id = 'testres'; d.style.cssText = 'position:absolute;left:560px;top:70px;z-index:99;background:#000;color:#fff;font:12px monospace;padding:8px;margin:0;max-width:96vw;white-space:pre-wrap'; d.textContent = sorties.join(String.fromCharCode(10)); document.body.append(d);
+}, 800);
+</script>
+</body>
+</html>

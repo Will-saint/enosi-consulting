@@ -21,6 +21,7 @@ const liens: Record<string, { label: string; href: string }[]> = {
   "Interventions": [
     { label: "Exemples de missions", href: "/portfolio" },
     { label: "Cas d'usage", href: "/portfolio" },
+    { label: "Le labo : nos outils", href: "/labo" },
   ],
   "À propos": [
     { label: "Qui je suis", href: "/a-propos" },

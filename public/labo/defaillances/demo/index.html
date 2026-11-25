@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Défaillances d'entreprises en France · Labo Enosi Consulting</title>
+<meta name="robots" content="noindex">
+<style>@view-transition{navigation:auto}</style><!-- fondu depuis le catalogue : déclaré avant la feuille commune, pour être actif même quand elle n'est pas encore en cache -->
+<link rel="stylesheet" href="../../commun/labo.css">
+<style>
+:root{
+  /* relief de la carte : du plus bas au plus haut, en ivoire sur fond sombre */
+  --c0:#2E3532; --c1:#4E5550; --c2:#84877E; --c3:#C4C0B3; --c4:#F6F1E4;
+  --hausse1:#B4532E; --hausse2:#E7814F; --baisse1:#2E9B68; --baisse2:#1F6B49; --stable:#6B6A63; --vide:#252B28;
+  --lisere:#F4F1EA; --ombre:.5;
+}
+/* variante claire : la scène reprend le fond du site, le relief va du gris clair au noir */
+[data-theme=clair]{
+  --s-bg:#F8F7F4; --s-ink:#14110F; --s-muted:rgba(30,30,30,.62); --s-line:rgba(20,17,15,.14); --s-accent:#157a47; --s-fort:#14110F; --s-faible:rgba(20,17,15,.18);
+  --c0:#E7E3DB; --c1:#C9C4BA; --c2:#9B968D; --c3:#5C5953; --c4:#1E1C1A;
+  --hausse1:#D08A68; --hausse2:#B4532E; --baisse1:#7DBB98; --baisse2:#1F7A4C; --stable:#CFCBC2; --vide:#EEEBE5;
+  --lisere:#FFFFFF; --ombre:.22;
+}
+/* variante braise : la première version, en orange */
+[data-theme=braise]{
+  --s-accent:#FF8A4C; --s-fort:#FF8A4C;
+  --c0:#3F4541; --c1:#77594A; --c2:#B4532E; --c3:#E0703C; --c4:#FF9A5C;
+  --hausse1:#B4532E; --hausse2:#FF9A5C; --stable:#5B5650;
+}
+
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px;align-items:center;min-height:calc(100svh - 150px)}
+.semaines{font-size:13px;color:var(--s-muted);margin-top:48px;max-width:340px}
+.semaines .bars{display:flex;align-items:flex-end;gap:6px;height:84px;margin-bottom:12px}
+.semaines .bars div{flex:1;background:var(--s-faible);border-radius:3px 3px 0 0;position:relative;height:0;transition:height .9s cubic-bezier(.2,.8,.2,1)}
+.semaines .bars div.now{background:var(--s-fort)}
+.semaines .bars span{position:absolute;top:-22px;left:-8px;right:-8px;text-align:center;opacity:0;transition:opacity .4s .9s}
+.pret .semaines .bars span{opacity:1}
+.semaines .leg{display:flex;justify-content:space-between}
+.semaines .leg b{color:var(--s-ink);font-weight:600}
+
+.carte{position:relative;height:660px;margin-right:-40px;touch-action:pan-y;cursor:grab}
+.carte.tire{cursor:grabbing}
+.carte canvas,.carte svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.carte svg path{stroke:var(--s-bg);stroke-width:.8;transition:fill .3s}
+.etq{position:absolute;left:0;top:0;pointer-events:none;font-size:13px;white-space:nowrap;color:var(--s-ink);opacity:0;transition:opacity .6s;will-change:transform}
+.etq.vu{opacity:1}
+.etq.top{padding-bottom:26px;text-align:center}
+.etq.top::after{content:"";position:absolute;left:50%;bottom:2px;width:1px;height:20px;background:var(--s-muted)}
+.etq span{display:inline-block;background:var(--s-bg);border-radius:6px;padding:3px 8px;line-height:1.25}
+.etq.top b{display:block;font:600 19px/1.1 'Playfair Display',Georgia,serif}
+.etq.cote{padding:0 14px 0 0;text-align:right}.etq.cote::after{left:auto;right:2px;bottom:50%;width:8px;height:1px}
+.etq.ile{color:var(--s-muted)}
+.bulle{position:absolute;pointer-events:none;background:var(--s-ink);color:var(--s-bg);border-radius:var(--r-md);padding:10px 12px;font-size:13px;line-height:1.4;white-space:nowrap;transform:translate(-50%,-125%);opacity:0;transition:opacity .12s;z-index:2}
+.bulle b{font-size:14px}.bulle small{opacity:.65;font-size:13px}
+.pied{display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:8px 0 32px;font-size:13px;color:var(--s-muted)}
+.legende{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.legende i{display:inline-block;width:22px;height:10px;border-radius:2px}
+.legende span{margin-right:8px}
+
+.types{margin-top:32px;border-top:1px solid var(--line)}
+.types div{display:flex;align-items:baseline;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
+.types strong{font:600 34px/1.1 'Playfair Display',Georgia,serif}
+.types span{color:var(--muted)}
+.rang{display:grid;grid-template-columns:1fr 64px 96px;gap:6px 12px;align-items:center}
+.rang .nom{font-weight:500}
+.rang .barre-s{grid-column:1;height:6px;background:#EFECE6;border-radius:3px;overflow:hidden}
+.rang .barre-s i{display:block;height:100%;width:0;background:var(--ink);border-radius:3px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rang .n{grid-row:1/3;grid-column:2;text-align:right;font-weight:600;font-size:17px}
+.rang .evo{grid-row:1/3;grid-column:3;text-align:right}
+
+.cherche{display:flex;gap:12px;margin-top:32px;max-width:760px}
+.cherche input{flex:1;min-width:0;height:48px;border:1px solid var(--line);border-radius:999px;padding:0 20px;font:16px 'DM Sans',sans-serif;background:var(--surface);color:var(--ink)}
+.cherche input::placeholder{color:var(--muted)}
+#resultats{margin-top:24px}
+#resultats:empty{display:none}
+.res{display:grid;grid-template-columns:1.4fr 1.7fr auto;gap:8px 24px;align-items:center;animation:entre .4s both}
+@keyframes entre{from{opacity:0;transform:translateY(6px)}}
+.res .qui b{display:block;font-weight:600}
+.res .qui span,.res .quoi small{color:var(--muted);font-size:14px}
+.res .quoi{position:relative;padding-left:20px}
+.res .quoi::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:var(--alerte)}
+.res .quoi b{font-weight:600;color:var(--alerte)}
+.res .quoi small{display:block}
+.res .quoi .delai{color:var(--ink);font-weight:500}
+.res.rien .quoi::before{background:var(--accent)}
+.res.rien .quoi b{color:var(--ink);font-weight:500}
+.note{font-size:14px;color:var(--muted);margin-top:12px;max-width:52em}
+.note a{font-weight:600}
+.actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.petit{font:600 14px 'DM Sans',sans-serif;height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--ink);background:none;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.petit:hover{background:rgba(20,17,15,.06)}
+.petit:active{transform:translateY(1px)}
+.petit[disabled]{opacity:.5;cursor:default}
+.alerteVigie{margin-top:24px;background:var(--alerte-bg);border:1px solid rgba(180,83,46,.35);border-radius:var(--r-md);padding:16px 20px;display:flex;gap:14px;align-items:flex-start;max-width:760px}
+.alerteVigie[hidden]{display:none}
+.alerteVigie i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--alerte);margin-top:7px;animation:alarme 1.8s ease-out 3}
+.alerteVigie b{color:var(--alerte)}
+.alerteVigie.calme{background:#EDF4EF;border-color:rgba(21,122,71,.3)}
+.alerteVigie.calme i{background:var(--accent);animation:none}
+.alerteVigie.calme b{color:var(--accent)}
+#choix{margin-top:16px}
+#choix:empty{display:none}
+.choixL{display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center}
+.choixL b{display:block;font-weight:600}
+.choixL span{color:var(--muted);font-size:14px}
+.res.ancien .quoi::before{background:#C9C5BC}
+.res.ancien .quoi b{color:var(--ink);font-weight:500}
+.res.touche{background:var(--alerte-bg);margin:0 -32px;padding-left:32px;padding-right:32px}
+.neuf{display:inline-block;font-size:13px;font-weight:600;color:#fff;background:var(--alerte);border-radius:999px;padding:1px 10px;margin-top:4px}
+.outilsVigie{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.outilsVigie[hidden]{display:none}
+
+.clients{margin-top:32px;overflow:hidden}
+.client{display:grid;grid-template-columns:1.5fr 1fr 110px 1.6fr;gap:16px;align-items:center;padding:16px 32px;margin:0 -32px;border-bottom:1px solid var(--line);opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s,background .6s}
+.vu .client{opacity:1;transform:none}
+.client:last-child{border-bottom:0}
+.client.tete2{font-size:13px;font-weight:500;color:var(--muted);padding-top:12px;padding-bottom:12px}
+.client .nomc{font-weight:600}
+.client .enc{text-align:right;font-weight:500}
+.etat{position:relative;padding-left:20px;color:var(--muted)}
+.etat::before{content:"";position:absolute;left:0;top:8px;width:8px;height:8px;border-radius:50%;background:#C9C5BC;transition:background .4s}
+.etat .al{display:none}
+.client.alerte{background:var(--alerte-bg)}
+.client.alerte .etat{color:var(--alerte);font-weight:600}
+.client.alerte .etat::before{background:var(--alerte);animation:alarme 1.8s ease-out 3}
+.client.alerte .etat .ok{display:none}.client.alerte .etat .al{display:block}
+.client.alerte .etat small{display:block;color:var(--ink2);font-weight:400;font-size:14px;margin-top:2px}
+@keyframes alarme{0%{box-shadow:0 0 0 0 rgba(180,83,46,.6)}70%,100%{box-shadow:0 0 0 12px rgba(180,83,46,0)}}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:0;min-height:0;padding-top:32px}
+  .carte{height:400px;margin:0 -20px}
+  .etq.top b{font-size:16px}
+  .pied{gap:12px;padding-bottom:24px}
+  .rang{grid-template-columns:1fr 50px 84px}
+  .cherche{flex-direction:column}
+  .res{grid-template-columns:1fr}
+  .actions{align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .res.touche{margin:0 -20px;padding-left:20px;padding-right:20px}
+  .choixL{grid-template-columns:1fr}
+  .client{grid-template-columns:1fr auto;gap:4px 12px;padding:14px 20px;margin:0 -20px}
+  .client.tete2{display:none}
+  .client .sect{grid-row:2;color:var(--muted);font-size:14px}
+  .client .etat{grid-column:1/3}
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="wrap">
+    <div class="barre">
+      <a class="marque" href="/labo" title="Tous les outils du labo"><span class="retour" aria-hidden="true">←</span><span><b>ENOSI</b> Consulting · Labo</span></a>
+      <div class="date"><i></i>Annonces du BODACC jusqu'au <span id="maj"></span></div>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="pastille">Défaillances d'entreprises en France</div>
+        <h1 id="titre"></h1>
+        <p class="lead" id="lecture"></p>
+        <div class="semaines">
+          <div class="bars" id="bars"></div>
+          <div class="leg"><span>4 semaines d'avant</span><b>4 dernières semaines</b></div>
+        </div>
+      </div>
+      <div class="carte" id="carte" role="img" aria-label="Carte en relief des ouvertures de procédures collectives par département"><div class="bulle" id="bulle"></div></div>
+    </div>
+    <div class="pied">
+      <div class="bascule" role="group" aria-label="Couleur de la carte">
+        <button id="bNb" aria-pressed="true">Nombre</button><button id="bEvo" aria-pressed="false">Évolution</button>
+      </div>
+      <div class="legende" id="legende"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="duo">
+    <div>
+      <h2>Secteurs les plus touchés</h2>
+      <p class="sous" id="sousSecteurs"></p>
+      <div class="types" id="types"></div>
+    </div>
+    <div class="card" id="rangs"></div>
+  </section>
+
+  <section id="surveillance">
+    <h2>Vos entreprises sous surveillance</h2>
+    <p class="sous">Ajoutez vos clients ou vos fournisseurs une fois. À chaque visite, la page compare votre liste aux annonces officielles du BODACC et vous alerte si l'un d'eux apparaît en procédure collective.</p>
+    <form class="cherche" id="ajout">
+      <input id="qa" type="search" aria-label="Nom de société ou numéros SIREN à surveiller" placeholder="Nom de société, ou numéros SIREN séparés par des virgules" autocomplete="off">
+      <button class="btn">Ajouter à ma liste</button>
+    </form>
+    <div class="card" id="choix" aria-live="polite"></div>
+    <div class="alerteVigie" id="alerteVigie" role="status" aria-live="polite" hidden></div>
+    <div class="card clients" id="vigie"></div>
+    <div class="outilsVigie" id="outilsVigie" hidden><button class="petit" type="button" id="reverifie">Vérifier ma liste maintenant</button><button class="petit" type="button" id="vide">Vider ma liste</button></div>
+    <p class="note" id="noteVigie"></p>
+  </section>
+
+  <section id="recherche">
+    <h2>Recherche dans les annonces du BODACC</h2>
+    <p class="sous">Saisissez un nom de société, ou un ou plusieurs numéros SIREN. La recherche interroge en direct les annonces officielles de procédures collectives publiées depuis 2008.</p>
+    <form class="cherche" id="formulaire">
+      <input id="q" type="search" aria-label="Nom de société ou numéros SIREN" placeholder="Nom de société, ou numéros SIREN séparés par des virgules" autocomplete="off">
+      <button class="btn btn--2">Chercher au BODACC</button>
+    </form>
+    <div class="card" id="resultats" aria-live="polite"></div>
+    <p class="note" id="noteRecherche"></p>
+  </section>
+
+  <section>
+    <h2>Méthode de comptage</h2>
+    <div class="methode" id="methode"></div>
+  </section>
+
+  <footer>
+    <div>Sources : <a href="https://bodacc-datadila.opendatasoft.com/explore/dataset/annonces-commerciales/">BODACC, annonces commerciales</a> (DILA, Licence ouverte) · <a href="https://recherche-entreprises.api.gouv.fr/">API Recherche d'entreprises</a> (code NAF, INSEE) · contours IGN Admin Express.</div>
+    <div>Chiffres indicatifs. Ce tableau n'est ni une notation ni un conseil juridique.</div>
+  </footer>
+</div>
+
+<script src="three.min.js"></script>
+<script src="carte.js"></script>
+<script src="data.js"></script>
+<script>
+const PARAM = new URLSearchParams(location.search);
+document.documentElement.dataset.theme = PARAM.get('theme') || 'braise';  // palette choisie par William le 23/11 ; ?theme=ivoire ou ?theme=clair pour les autres
+const D = window.DEFAILLANCES, CARTE = window.CARTE, NOMS = window.NOMS;
+const CALME = matchMedia('(prefers-reduced-motion:reduce)').matches || PARAM.has('fixe');  // ?fixe : état final, pour les captures
+const nb = n => n.toLocaleString('fr-FR');
+const jour = (d, o = {day:'numeric', month:'long', year:'numeric'}) => (d instanceof Date ? d : new Date(d + 'T12:00')).toLocaleDateString('fr-FR', o);
+const evo = (a, b) => b ? (a / b - 1) * 100 : null;
+const dec = x => Math.abs(x).toFixed(1).replace('.', ',');
+const pct = e => (e > 0 ? '+' : e < 0 ? '−' : '') + dec(e) + ' %';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// En dessous de 10 cas dans la période de comparaison, un pourcentage n'a pas de sens.
+const SEUIL = 10;
+const evoHtml = (a, b) => b < SEUIL ? '<span class="evo z">trop peu de cas</span>'
+  : `<span class="evo ${a > b ? 'h' : a < b ? 'b' : 'z'}">${a > b ? '▲' : a < b ? '▼' : ''} ${pct(evo(a, b))}</span>`;
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const vu = (el, f) => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); f(); } }, {threshold: .25}).observe(el);
+const ARTICLE = {"Construction":"la construction","Commerce":"le commerce","Hébergement et restauration":"l'hébergement et la restauration",
+  "Industrie":"l'industrie","Transport et logistique":"le transport et la logistique","Conseil et services spécialisés":"le conseil et les services spécialisés",
+  "Services administratifs et de soutien":"les services administratifs et de soutien","Immobilier":"l'immobilier","Information et communication":"l'information et la communication",
+  "Autres services":"les autres services","Santé et action sociale":"la santé et l'action sociale","Finance et assurance":"la finance et l'assurance",
+  "Arts, spectacles et loisirs":"les arts, spectacles et loisirs","Agriculture":"l'agriculture","Enseignement":"l'enseignement","Énergie, eau, déchets":"l'énergie, l'eau et les déchets","Administration":"l'administration"};
+
+// ---------- phrase de lecture
+const [T, T0] = D.total, e = evo(T, T0), an = D.total_an_dernier, ean = evo(T, an);
+const secteurs = Object.entries(D.secteurs).sort((a, b) => b[1][0] - a[1][0]);
+$('maj').textContent = jour(D.maj);
+$('titre').innerHTML = `<em class="num" id="compteur">${nb(T)}</em> entreprises en procédure collective en 4 semaines`;
+$('lecture').innerHTML = `C'est <b>${dec(e)} % de ${e < 0 ? 'moins' : 'plus'}</b> que les 4 semaines d'avant (${nb(T0)})`
+  + (an ? `, et <b>${dec(ean)} % de ${ean < 0 ? 'moins' : 'plus'}</b> qu'aux mêmes semaines de l'an dernier (${nb(an)})` : '')
+  + `. Le secteur le plus touché est <b>${ARTICLE[secteurs[0][0]]}</b>, avec ${nb(secteurs[0][1][0])} ouvertures.`;
+const mx = Math.max(...D.semaines);
+$('bars').innerHTML = D.semaines.map((v, i) => `<div class="${i > 3 ? 'now' : ''}" style="transition-delay:${i * 70}ms" data-h="${v / mx * 100}"><span class="num">${nb(v)}</span></div>`).join('');
+requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('pret'); document.querySelectorAll('#bars div').forEach(b => b.style.height = b.dataset.h + '%'); }));
+if (!CALME) { const c = $('compteur'), t0 = performance.now(); (function tic(t) { const k = Math.min(1, (t - t0) / 1600); c.textContent = nb(Math.round(T * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(tic); })(t0); }
+
+// ---------- secteurs
+const LIB = {liquidation:'liquidations judiciaires', redressement:'redressements judiciaires', sauvegarde:'sauvegardes'};
+$('sousSecteurs').textContent = `Ouvertures du ${jour(D.debut, {day:'numeric', month:'long'})} au ${jour(D.maj)}, et évolution par rapport aux 4 semaines d'avant.`;
+$('types').innerHTML = Object.keys(LIB).map(k => `<div><strong class="num">${nb((D.types[k] || [0])[0])}</strong><span>${LIB[k]}</span></div>`).join('');
+const tete = secteurs.slice(0, 8), smax = tete[0][1][0];
+$('rangs').innerHTML = tete.map(([nom, [a, b]], i) => `<div class="ligne rang"><div class="nom">${nom}</div><div class="n num">${nb(a)}</div><div class="evo">${evoHtml(a, b)}</div><div class="barre-s"><i style="transition-delay:${i * 80}ms" data-w="${a / smax * 100}"></i></div></div>`).join('');
+vu($('rangs'), () => document.querySelectorAll('#rangs .barre-s i').forEach(b => b.style.width = b.dataset.w + '%'));
+
+// ---------- carte : couleurs
+const deps = D.departements, val = c => (deps[c] || [0, 0]);
+const tri = Object.values(deps).map(v => v[0]).filter(Boolean).sort((a, b) => a - b);
+const q = p => tri[Math.min(tri.length - 1, Math.floor(p * tri.length))];
+const BORNES = [q(.2), q(.4), q(.6), q(.8)];  // cinq classes de même effectif
+const NMAX = tri[tri.length - 1];
+const couleurNb = c => css('--c' + BORNES.filter(b => val(c)[0] >= b).length);
+const couleurEvo = c => { const [a, b] = val(c); if (b < SEUIL) return css('--vide'); const x = evo(a, b);
+  return x >= 25 ? css('--hausse2') : x >= 5 ? css('--hausse1') : x > -5 ? css('--stable') : x > -25 ? css('--baisse1') : css('--baisse2'); };
+let mode = 'nb';
+const couleur = c => (mode === 'nb' ? couleurNb : couleurEvo)(c);
+function legende() {
+  $('legende').innerHTML = mode === 'nb'
+    ? `<span>Hauteur et teinte, ouvertures sur 4 semaines :</span>` + [0,1,2,3,4].map(i => `<i style="background:var(--c${i})"></i><span class="num">${i === 0 ? 'moins de ' + BORNES[0] : i === 4 ? BORNES[3] + ' et plus' : BORNES[i-1] + ' à ' + (BORNES[i] - 1)}</span>`).join('')
+    : `<span>Par rapport aux 4 semaines d'avant :</span><i style="background:var(--baisse2)"></i><span>baisse de plus de 25 %</span><i style="background:var(--baisse1)"></i><span>baisse</span><i style="background:var(--stable)"></i><span>stable</span><i style="background:var(--hausse1)"></i><span>hausse</span><i style="background:var(--hausse2)"></i><span>hausse de plus de 25 %</span><i style="background:var(--vide);outline:1px solid var(--s-line)"></i><span>trop peu de cas</span>`;
+}
+const boite = $('carte'), bulle = $('bulle');
+function montreBulle(c, x, y) {
+  if (!c) return bulle.style.opacity = 0;
+  const [a, b] = val(c);
+  bulle.innerHTML = `<b>${NOMS[c]}</b><br>${nb(a)} ouverture${a > 1 ? 's' : ''} <small>· ${nb(b)} les 4 semaines d'avant</small>` + (b >= SEUIL ? `<br>${pct(evo(a, b))}` : '');
+  bulle.style.left = Math.max(130, Math.min(boite.clientWidth - 130, x)) + 'px'; bulle.style.top = y + 'px'; bulle.style.opacity = 1;
+}
+// Centre d'un département : milieu de la boîte de son plus grand polygone.
+function centre(c) { const r = CARTE[c].reduce((m, p) => p[0].length > m.length ? p[0] : m, []); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); y0 = Math.min(y0, r[i+1]); y1 = Math.max(y1, r[i+1]); } return [(x0 + x1) / 2, (y0 + y1) / 2]; }
+const CX = 340, CY = 300, ILES = ['971', '972', '973', '974', '976'];
+
+// ---------- carte à plat : secours si le navigateur n'a pas de WebGL
+function cartePlate() {
+  const d = c => CARTE[c].map(p => p.map(r => 'M' + r.join(' ') + 'Z').join('')).join('');
+  boite.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 660 590">${Object.keys(CARTE).map(c => `<path data-c="${c}" d="${d(c)}"/>`).join('')}</svg>`);
+  const svg = boite.querySelector('svg'), peint = () => svg.querySelectorAll('path').forEach(p => p.style.fill = couleur(p.dataset.c));
+  svg.addEventListener('pointermove', ev => { const r = boite.getBoundingClientRect(); montreBulle(ev.target.dataset.c, ev.clientX - r.left, ev.clientY - r.top); });
+  svg.addEventListener('pointerleave', () => montreBulle());
+  boite.style.cursor = 'default';
+  return peint;
+}
+
+// ---------- carte en relief
+function carteRelief() {
+  const canvas = document.createElement('canvas'); boite.prepend(canvas);
+  const R = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 10, 6000);
+  scene.add(new THREE.HemisphereLight(0xfff4e6, 0x0c1310, .42));
+  const soleil = new THREE.DirectionalLight(0xfff0dc, .72); soleil.position.set(-380, 620, 300); soleil.castShadow = true;
+  Object.assign(soleil.shadow.camera, {left: -480, right: 480, top: 480, bottom: -480, near: 100, far: 1800}); soleil.shadow.mapSize.set(2048, 2048); soleil.shadow.bias = -.0005;
+  scene.add(soleil);
+  const sol = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.ShadowMaterial({opacity: +css('--ombre')})); sol.rotation.x = -Math.PI / 2; sol.receiveShadow = true; scene.add(sol);
+
+  const sombre = k => k.clone().multiplyScalar(.55);
+  const HMAX = 135, haut = c => 4 + val(c)[0] / NMAX * HMAX;  // hauteur proportionnelle au nombre, plus un socle de 4
+  const blocs = Object.keys(CARTE).map(c => {
+    const pts = r => { const o = []; for (let i = 0; i < r.length; i += 2) o.push(new THREE.Vector2(r[i], -r[i+1])); return o; };
+    const formes = CARTE[c].map(p => { const s = new THREE.Shape(pts(p[0])); p.slice(1).forEach(t => s.holes.push(new THREE.Path(pts(t)))); return s; });
+    // dessus éclairé, flancs en aplat plus sombre : pas de rayures sur les murs
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(formes, {depth: 1, bevelEnabled: false}),
+      [new THREE.MeshStandardMaterial({color: couleur(c), roughness: .85, metalness: 0}), new THREE.MeshBasicMaterial({color: sombre(new THREE.Color(couleur(c)))})]);
+    m.rotation.x = -Math.PI / 2; m.position.set(-CX, 0, -CY); m.castShadow = m.receiveShadow = true;
+    // liseré sur le dessus, pour détacher deux voisins de même teinte
+    CARTE[c].forEach(p => { const g = new THREE.BufferGeometry().setFromPoints(pts(p[0]).map(v => new THREE.Vector3(v.x, v.y, 1.002)));
+      m.add(new THREE.LineLoop(g, new THREE.LineBasicMaterial({color: css('--lisere'), transparent: true, opacity: .3}))); });
+    const [x, y] = centre(c);
+    m.userData = {c, x, y, h: haut(c), cible: new THREE.Color(couleur(c)), flanc: sombre(new THREE.Color(couleur(c))), retard: 250 + y / 590 * 1100};  // la vague part du nord
+    m.scale.z = CALME ? m.userData.h : .01;
+    scene.add(m); return m;
+  });
+
+  // étiquettes : les cinq départements les plus touchés (sans deux voisins, sinon elles se chevauchent), et le nom des îles
+  const top5 = [];
+  for (const m of blocs.filter(m => !ILES.includes(m.userData.c)).sort((a, b) => val(b.userData.c)[0] - val(a.userData.c)[0]))
+    if (top5.length < 5 && top5.every(o => Math.hypot(o.userData.x - m.userData.x, o.userData.y - m.userData.y) > 90)) top5.push(m);
+  const etqs = [...top5.map((m, i) => [m, i ? 'top' : 'top cote', `<span><b class="num">${nb(val(m.userData.c)[0])}</b>${NOMS[m.userData.c]}</span>`]),
+    ...blocs.filter(m => ILES.includes(m.userData.c)).map(m => [m, 'ile', `<span>${NOMS[m.userData.c]}</span>`])].map(([m, cls, html]) => {
+    const el = document.createElement('div'); el.className = 'etq ' + cls; el.innerHTML = html; boite.append(el); return {m, el, cls}; });
+  setTimeout(() => etqs.forEach(o => o.el.classList.add('vu')), CALME ? 0 : 2300);
+
+  let az = 0, tire = null, survol = null, souris = null, visible = true;
+  const t0 = performance.now(), vise = new THREE.Vector3(14, 20, 0), ray = new THREE.Raycaster(), v = new THREE.Vector3();
+  const doux = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const rebond = k => { const s = 1.4, p = k - 1; return 1 + (s + 1) * p * p * p + s * p * p; };  // dépasse un peu, puis se pose
+  function taille() { const w = boite.clientWidth, h = boite.clientHeight; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  new ResizeObserver(taille).observe(boite); taille();
+  new IntersectionObserver(en => visible = en[0].isIntersecting).observe(boite);
+
+  boite.addEventListener('pointerdown', ev => { tire = {x: ev.clientX, az}; boite.classList.add('tire'); });
+  addEventListener('pointerup', () => { tire = null; boite.classList.remove('tire'); });
+  boite.addEventListener('pointermove', ev => {
+    const r = boite.getBoundingClientRect(); souris = {x: ev.clientX - r.left, y: ev.clientY - r.top};
+    if (tire) az = Math.max(-.9, Math.min(.9, tire.az - (ev.clientX - tire.x) * .005));
+  });
+  boite.addEventListener('pointerleave', () => { souris = null; });
+
+  (function image(t) {
+    requestAnimationFrame(image);
+    if (!visible || document.hidden) return;
+    const dt = t - t0, k = CALME ? 1 : doux(Math.min(1, dt / 2200));
+    // la caméra part du dessus (carte à plat) et bascule ; ensuite elle se balance lentement
+    const el = (86 - 30 * k) * Math.PI / 180, a = az + (CALME ? -.18 : Math.sin(dt / 7000) * .16 * k - .1 * k);
+    const dist = Math.max(1230, 1500 / cam.aspect) * (1.06 - .06 * k);
+    cam.position.set(vise.x + dist * Math.sin(a) * Math.cos(el), vise.y + dist * Math.sin(el), vise.z + dist * Math.cos(a) * Math.cos(el)); cam.lookAt(vise);
+
+    if (souris && !tire) {
+      ray.setFromCamera({x: souris.x / boite.clientWidth * 2 - 1, y: -(souris.y / boite.clientHeight) * 2 + 1}, cam);
+      const touche = ray.intersectObjects(blocs, false)[0]; survol = touche ? touche.object : null;
+      montreBulle(survol && survol.userData.c, souris.x, souris.y);
+    } else if (survol || bulle.style.opacity === '1') { survol = null; montreBulle(); }
+
+    for (const m of blocs) { const u = m.userData;
+      const g = CALME ? 1 : rebond(Math.max(0, Math.min(1, (dt - u.retard) / 1100)));
+      m.scale.z = Math.max(.01, u.h * g + (m === survol ? 10 : 0));
+      m.material[0].color.lerp(u.cible, .1); m.material[1].color.lerp(u.flanc, .1); m.material[0].emissive.setHex(m === survol ? 0x2a2a26 : 0); }
+
+    const w = boite.clientWidth, h = boite.clientHeight;
+    for (const o of etqs) { const u = o.m.userData;
+      v.set(u.x - CX, o.cls === 'ile' ? 0 : o.m.scale.z, u.y - CY).project(cam);
+      const x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h;
+      o.el.style.transform = o.cls === 'top' ? `translate(${x}px,${y}px) translate(-50%,-100%)` : o.cls === 'ile' ? `translate(${x + 20}px,${y - 8}px)`
+        : `translate(${x - 4}px,${y}px) translate(-100%,-40%)`; }  // le plus haut (Paris) : étiquette sur le côté du pic
+    R.render(scene, cam);
+  })(t0);
+  return () => blocs.forEach(m => { m.userData.cible.set(couleur(m.userData.c)); m.userData.flanc.copy(sombre(m.userData.cible)); });
+}
+
+let repeint;
+try { if (!window.THREE || !document.createElement('canvas').getContext('webgl')) throw 0; repeint = carteRelief(); }
+catch (err) { boite.querySelectorAll('canvas,.etq').forEach(x => x.remove()); repeint = cartePlate(); }
+repeint(); legende();
+for (const [b, m] of [['bNb', 'nb'], ['bEvo', 'evo']]) $(b).onclick = () => { mode = m; $('bNb').ariaPressed = m === 'nb'; $('bEvo').ariaPressed = m === 'evo'; repeint(); legende(); };
+if (PARAM.has('evolution')) $('bEvo').click();
+
+// ---------- recherche en direct dans le BODACC
+const API = 'https://bodacc-datadila.opendatasoft.com/api/explore/v2.1/catalog/datasets/annonces-commerciales/records';
+// SIREN (9 chiffres) ou SIRET (14), avec ou sans espaces : on garde les 9 premiers chiffres.
+const sirensDe = txt => [...new Set((txt.match(/(?<!\d)\d{3}[ .]?\d{3}[ .]?\d{3}(?:[ .]?\d{5})?(?!\d)/g) || []).map(s => s.replace(/\D/g, '').slice(0, 9)))].slice(0, 50);
+console.assert(sirensDe('794 999 896, 89881580800012 x 898815808').join() === '794999896,898815808' && !sirensDe('CARRELAGE 66').length);
+const plusDeuxMois = iso => { const d = new Date(iso + 'T12:00'); d.setMonth(d.getMonth() + 2); return d; };  // délai de déclaration de créance
+const espace = s => s.replace(/(\d{3})(?=\d)/g, '$1 ');
+// La liste de l'utilisateur : gardée dans son navigateur, jamais envoyée ailleurs. ?vigie=SIREN,SIREN donne une liste d'essai non enregistrée.
+const CLE = 'enosi-vigie-v1', SIRENE = 'https://recherche-entreprises.api.gouv.fr/search', UN_AN = 365 * 864e5, MAXI = 200;
+const essai = PARAM.get('vigie');
+let V = {liste: [], vu: {}};
+if (essai) V.liste = sirensDe(essai).map(s => ({s, n: '', v: ''}));
+else try { const x = JSON.parse(localStorage.getItem(CLE)); if (x && Array.isArray(x.liste)) V = {liste: x.liste, vu: x.vu || {}, derniere: x.derniere}; } catch (err) { /* stockage indisponible : la liste ne sera pas gardée */ }
+const garde = () => { if (!essai) try { localStorage.setItem(CLE, JSON.stringify(V)); } catch (err) { /* idem */ } };
+const suivie = s => V.liste.some(e => e.s === s);
+const bouton = (s, n = '', v = '') => `<button class="petit" type="button" data-s="${s}" data-n="${esc(n)}" data-v="${esc(v)}"${suivie(s) ? ' disabled' : ''}>${suivie(s) ? 'Dans ma liste' : 'Surveiller'}</button>`;
+
+// Dernière annonce de procédure collective par société, pour une condition donnée. Les personnes physiques ne sont jamais gardées.
+async function annonces(cond) {
+  const r = await fetch(API + '?' + new URLSearchParams({where: `familleavis="collective" and ${cond}`, order_by: 'dateparution desc', limit: 100,
+    select: 'commercant,ville,cp,registre,dateparution,jugement,listepersonnes,url_complete'}));
+  if (!r.ok) throw r.status;
+  const res = (await r.json()).results, soc = new Map(); let physiques = 0;
+  for (const a of res) {
+    let p = (JSON.parse(a.listepersonnes || '{}').personne) || {}; if (Array.isArray(p)) p = p[0];
+    if (p.typePersonne !== 'pm') { physiques++; continue; }
+    const s = (a.registre || [])[0]; if (!s) continue;
+    if (soc.has(s)) soc.get(s).n++; else soc.set(s, {a, j: JSON.parse(a.jugement || '{}'), n: 1});
+  }
+  return {soc, physiques, plein: res.length === 100};
+}
+// Le statut d'une société : nature de sa dernière annonce, date, et délai pour déclarer une créance s'il court encore.
+function statutHtml({a, j, n}) {
+  const lim = j.famille === "Jugement d'ouverture" ? plusDeuxMois(a.dateparution) : null;
+  return `<b>${esc(j.nature || j.famille || 'Annonce de procédure collective')}</b><small>Parue le ${jour(a.dateparution)}${n > 1 ? ` · ${n} annonces au total` : ''}</small>`
+    + (lim && lim >= new Date() ? `<small class="delai">Créance à déclarer avant le ${jour(lim)}</small>` : '');
+}
+async function cherche(txt) {
+  const out = $('resultats'), note = $('noteRecherche'), sirens = sirensDe(txt), nom = txt.trim();
+  note.textContent = '';
+  if (!sirens.length && nom.length < 3) { out.innerHTML = `<div class="ligne">Saisissez au moins trois lettres, ou un numéro SIREN de neuf chiffres.</div>`; return; }
+  out.innerHTML = `<div class="ligne">Recherche dans le BODACC…</div>`;
+  let rep;
+  try { rep = await annonces(sirens.length ? `registre in (${sirens.map(s => `"${s}"`).join(',')})` : `search(commercant,"${nom.replace(/["\\]/g, ' ')}")`); }
+  catch (err) { out.innerHTML = `<div class="ligne">Le BODACC ne répond pas pour le moment. Réessayez dans un instant.</div>`; return; }
+  const {soc, physiques, plein} = rep;
+  const lignes = [...soc].map(([s, x]) => `<div class="ligne res"><div class="qui"><b>${esc(x.a.commercant)}</b><span>SIREN ${espace(s)} · ${esc(x.a.ville)} (${esc((x.a.cp || '').slice(0, 2))})</span></div><div class="quoi">${statutHtml(x)}</div>`
+    + `<div class="actions"><a class="lien" href="${esc(x.a.url_complete)}" target="_blank" rel="noopener">Voir l'annonce officielle</a>${bouton(s, x.a.commercant, x.a.ville)}</div></div>`);
+  const absents = sirens.filter(s => !soc.has(s)).map(s => `<div class="ligne res rien"><div class="qui"><b>SIREN ${espace(s)}</b></div><div class="quoi"><b>Aucune annonce de procédure collective</b></div><div class="actions">${bouton(s)}</div></div>`);
+  out.innerHTML = lignes.concat(absents).join('') || `<div class="ligne res rien"><div class="qui"><b>${esc(nom)}</b></div><div class="quoi"><b>Aucune annonce de procédure collective à ce nom</b></div><span></span></div>`;
+  note.textContent = (plein ? 'Recherche limitée aux 100 annonces les plus récentes : précisez le nom ou utilisez le SIREN. ' : '')
+    + (physiques ? `${physiques} annonce${physiques > 1 ? 's' : ''} concernant des personnes physiques ${physiques > 1 ? 'ne sont pas affichées' : "n'est pas affichée"}. ` : '')
+    + `L'absence d'annonce ne dit rien de la santé financière d'une entreprise.`;
+}
+$('formulaire').onsubmit = ev => { ev.preventDefault(); cherche($('q').value); };
+if (PARAM.get('q')) { $('q').value = PARAM.get('q'); cherche(PARAM.get('q')); }
+
+// ---------- surveillance : vérifier la liste, alerter, ajouter, retirer
+const CONF = `Votre liste reste dans ce navigateur : rien n'est envoyé à Enosi. Enosi peut brancher cette alerte sur votre balance clients, avec un mail chaque semaine : <a class="lien" href="https://enosi-consulting.fr/diagnostic">faire le diagnostic gratuit</a>.`;
+// Exact même pour une longue liste : si la réponse est pleine (100 annonces), on recoupe la liste en deux et on redemande.
+async function annoncesDe(sirens) {
+  if (!sirens.length) return new Map();
+  const {soc, plein} = await annonces(`registre in (${sirens.map(s => `"${s}"`).join(',')})`);
+  if (!plein || sirens.length === 1) return soc;
+  const m = Math.ceil(sirens.length / 2);
+  return new Map([...(await annoncesDe(sirens.slice(0, m))), ...(await annoncesDe(sirens.slice(m)))]);
+}
+// Liste vide : un exemple avec cinq clients inventés. C'est le seul exemple fictif de la page.
+function exemple() {
+  const annonce = new Date(D.maj + 'T12:00'); annonce.setDate(annonce.getDate() - 2);
+  const limite = new Date(annonce); limite.setMonth(limite.getMonth() + 2);
+  const CLIENTS = [["Menuiserie Exemple SARL", "Construction", 18400], ["Transports Fictifs du Midi SAS", "Transport et logistique", 7950],
+    ["Bâti-Démo SAS", "Construction", 48200, 1], ["Brasserie Modèle SARL", "Hébergement et restauration", 3120], ["Atelier Témoin SAS", "Industrie", 26700]];
+  $('vigie').innerHTML = `<div class="client tete2"><div>Client inventé</div><div>Secteur</div><div style="text-align:right">Encours</div><div>Statut au BODACC</div></div>`
+    + CLIENTS.map(([n, s, enc, al], i) => `<div class="client" ${al ? 'id="touche"' : ''} style="transition-delay:${i * 90}ms,${i * 90}ms,0s"><div class="nomc">${n}</div><div class="sect">${s}</div><div class="enc num">${nb(enc)} €</div>`
+    + `<div class="etat"><span class="ok">Aucune annonce</span>` + (al ? `<span class="al">Redressement judiciaire ouvert<small>Annonce du ${jour(annonce)}. Créance à déclarer avant le ${jour(limite)}.</small></span>` : '') + `</div></div>`).join('');
+  vu($('vigie'), () => { $('vigie').classList.add('vu'); setTimeout(() => { const t = $('touche'); if (t) t.classList.add('alerte'); }, CALME ? 0 : 1500); });
+}
+const nouveaux = new Set();
+function rendVigie(soc, attente) {
+  const box = $('vigie'), al = $('alerteVigie'), note = $('noteVigie'), n = V.liste.length;
+  $('outilsVigie').hidden = !n;
+  if (!n) { exemple(); al.hidden = true; note.innerHTML = `Votre liste est vide : voici ce que donne l'alerte sur cinq clients inventés (le seul exemple fictif de la page). ${CONF}`; return; }
+  const recents = [];
+  box.innerHTML = V.liste.map(e => { const x = soc && soc.get(e.s), recent = x && Date.now() - new Date(x.a.dateparution + 'T12:00') < UN_AN; if (recent) recents.push(e);
+    return `<div class="ligne res ${x ? (recent ? 'touche' : 'ancien') : 'rien'}"><div class="qui"><b>${esc(e.n || (x && x.a.commercant) || 'SIREN ' + espace(e.s))}</b><span>SIREN ${espace(e.s)}${e.v ? ' · ' + esc(e.v) : ''}</span></div>`
+      + `<div class="quoi">${!soc ? `<b>${attente}</b>` : x ? statutHtml(x) + (nouveaux.has(e.s) ? `<small><span class="neuf">Nouveau</span></small>` : '') : '<b>Aucune annonce de procédure collective</b>'}</div>`
+      + `<div class="actions">${x ? `<a class="lien" href="${esc(x.a.url_complete)}" target="_blank" rel="noopener">Voir l'annonce officielle</a>` : ''}<button class="petit" type="button" data-retire="${e.s}">Retirer</button></div></div>`; }).join('');
+  al.hidden = !soc;
+  if (soc) { al.className = 'alerteVigie' + (recents.length ? '' : ' calme');
+    al.innerHTML = recents.length
+      ? `<i></i><div><b>Alerte : ${recents.length} de vos ${n} entreprise${n > 1 ? 's' : ''} ${recents.length > 1 ? 'ont' : 'a'} une annonce de procédure collective de moins d'un an.</b> ${recents.map(e => esc(e.n || soc.get(e.s).a.commercant || 'SIREN ' + espace(e.s))).join(', ')}.</div>`
+      : `<i></i><div><b>Aucune alerte.</b> Aucune de vos ${n} entreprise${n > 1 ? 's' : ''} n'a d'annonce de procédure collective de moins d'un an.</div>`; }
+  const quand = V.derniere ? new Date(V.derniere) : null;
+  note.innerHTML = (soc && quand ? `Vérifié le ${quand.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'})} à ${quand.toLocaleTimeString('fr-FR', {hour:'numeric', minute:'2-digit'}).replace(':', ' h ')}. ` : '')
+    + `Une alerte signale une annonce parue depuis moins d'un an ; les annonces plus anciennes sont affichées sans alerte. ${CONF}`;
+}
+async function verifie() {
+  if (!V.liste.length) return rendVigie(null);
+  rendVigie(null, 'Vérification en cours…');
+  try {
+    const L = V.liste.map(e => e.s), soc = new Map();
+    for (let i = 0; i < L.length; i += 25) for (const [k, x] of await annoncesDe(L.slice(i, i + 25))) soc.set(k, x);
+    for (const [s, x] of soc) { const d = x.a.dateparution, recent = Date.now() - new Date(d + 'T12:00') < UN_AN;
+      if (V.vu[s] !== d && (recent || V.vu[s] !== undefined)) nouveaux.add(s);   // une annonce jamais vue : récente, ou plus récente que celle déjà vue
+      V.vu[s] = d; }
+    for (const e of V.liste) if (!e.n && soc.has(e.s)) { e.n = soc.get(e.s).a.commercant || ''; e.v = e.v || soc.get(e.s).a.ville || ''; }
+    V.derniere = new Date().toISOString(); garde(); rendVigie(soc);
+    // noms encore inconnus (SIREN collés sans nom) : on les demande au répertoire Sirene, vingt au plus par passage
+    const sansNom = V.liste.filter(e => !e.n).slice(0, 20);
+    if (sansNom.length) Promise.all(sansNom.map(e => fiche(e.s).then(f => { if (!f) return;
+      if (f.ei) V.liste = V.liste.filter(x => x !== e); else if (f.n) { e.n = f.n; e.v = f.v; } }))).then(() => { garde(); rendVigie(soc); });
+  } catch (err) { rendVigie(null, 'Le BODACC ne répond pas pour le moment.'); }
+}
+// Nom et ville d'un SIREN d'après le répertoire Sirene ; null si le service ne répond pas.
+async function fiche(s) {
+  try { const r = await fetch(`${SIRENE}?q=${s}&per_page=1`); if (!r.ok) throw 0; const x = (await r.json()).results[0];
+    return x && x.siren === s ? {n: x.nom_complet, v: (x.siege || {}).libelle_commune || '', ei: !!(x.complements || {}).est_entrepreneur_individuel} : {inconnu: true}; }
+  catch (err) { return null; }
+}
+async function ajoute(txt) {
+  const out = $('choix'), sirens = sirensDe(txt), nom = txt.trim();
+  if (sirens.length) {
+    out.innerHTML = `<div class="ligne">Recherche des sociétés…</div>`; const refus = [];
+    for (const s of sirens) { if (suivie(s)) continue;
+      if (V.liste.length >= MAXI) { refus.push(`La liste est limitée à ${MAXI} sociétés sur cette page.`); break; }
+      const f = await fiche(s);
+      if (f && f.ei) { refus.push(`${espace(s)} : entrepreneur individuel, non suivi ici (personne physique).`); continue; }
+      if (f && f.inconnu) { refus.push(`${espace(s)} : SIREN introuvable dans le répertoire Sirene.`); continue; }
+      V.liste.push({s, n: f ? f.n : '', v: f ? f.v : ''}); }
+    garde(); out.innerHTML = refus.map(t => `<div class="ligne">${t}</div>`).join(''); $('qa').value = ''; verifie(); return;
+  }
+  if (nom.length < 3) { out.innerHTML = `<div class="ligne">Saisissez au moins trois lettres, ou un numéro SIREN de neuf chiffres.</div>`; return; }
+  out.innerHTML = `<div class="ligne">Recherche des sociétés…</div>`;
+  try { const r = await fetch(`${SIRENE}?${new URLSearchParams({q: nom, per_page: 8})}`); if (!r.ok) throw 0;
+    const res = (await r.json()).results.filter(x => !(x.complements || {}).est_entrepreneur_individuel);   // jamais de personne physique
+    out.innerHTML = res.length ? res.map(x => { const ville = (x.siege || {}).libelle_commune || '';
+        return `<div class="ligne choixL"><div><b>${esc(x.nom_complet)}</b><span>SIREN ${espace(x.siren)}${ville ? ' · ' + esc(ville) : ''}${x.etat_administratif === 'C' ? ' · société fermée' : ''}</span></div>${bouton(x.siren, x.nom_complet, ville)}</div>`; }).join('')
+      : `<div class="ligne">Aucune société trouvée à ce nom. Essayez avec son numéro SIREN.</div>`;
+  } catch (err) { out.innerHTML = `<div class="ligne">Le répertoire des entreprises ne répond pas pour le moment. Vous pouvez ajouter un numéro SIREN directement.</div>`; }
+}
+function surveille(b) {
+  const s = b.dataset.s; if (suivie(s) || V.liste.length >= MAXI) return;
+  V.liste.push({s, n: b.dataset.n || '', v: b.dataset.v || ''}); garde(); b.disabled = true; b.textContent = 'Dans ma liste'; verifie();
+  if (!b.dataset.n) fiche(s).then(f => { const e = V.liste.find(e => e.s === s); if (!f || !e) return;
+    if (f.ei) { V.liste = V.liste.filter(x => x !== e); $('choix').innerHTML = `<div class="ligne">${espace(s)} : entrepreneur individuel, non suivi ici (personne physique).</div>`; }
+    else if (f.n) { e.n = f.n; e.v = f.v; }
+    garde(); verifie(); });
+}
+$('ajout').onsubmit = ev => { ev.preventDefault(); ajoute($('qa').value); };
+$('choix').onclick = $('resultats').onclick = ev => { const b = ev.target.closest('button[data-s]'); if (b) surveille(b); };
+$('vigie').onclick = ev => { const b = ev.target.closest('button[data-retire]'); if (!b) return; V.liste = V.liste.filter(e => e.s !== b.dataset.retire); delete V.vu[b.dataset.retire]; garde(); verifie(); };
+$('reverifie').onclick = verifie;
+$('vide').onclick = () => { V = {liste: [], vu: {}}; nouveaux.clear(); garde(); $('choix').innerHTML = ''; verifie(); };
+verifie();
+if (PARAM.get('ajoute')) { $('qa').value = PARAM.get('ajoute'); ajoute(PARAM.get('ajoute')); }
+
+// ---------- méthode
+const [P] = D.personnes_physiques_exclues, [S] = D.sans_secteur;
+$('methode').innerHTML = [
+  ["Jugements d'ouverture", `Liquidations, redressements et sauvegardes, à leur date de parution au BODACC. Ni clôtures, ni plans, ni extensions.`],
+  ["Sociétés uniquement", `Les ${nb(P)} entrepreneurs individuels de la période sont retirés de tous les chiffres. Aucune personne physique n'est affichée.`],
+  ["Quatre semaines pleines", `Le BODACC publie surtout le vendredi. On compare 28 jours à 28 jours, pour ne pas compter un vendredi de plus d'un côté.`],
+  ["Secteur d'après l'INSEE", `Le code d'activité vient du répertoire Sirene, par le SIREN. ${nb(S)} sociétés sur ${nb(T)} n'ont pas pu être classées.`],
+].map(([t, x]) => `<div><b>${t}</b>${x}</div>`).join('');
+</script>
+</body>
+</html>

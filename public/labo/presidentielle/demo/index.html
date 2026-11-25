@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Citation ou résumé ? · Labo Enosi Consulting</title>
+<meta name="robots" content="noindex">
+<style>@view-transition{navigation:auto}</style><!-- fondu depuis le catalogue : déclaré avant la feuille commune, pour être actif même quand elle n'est pas encore en cache -->
+<link rel="stylesheet" href="../../commun/labo.css">
+<style>
+/* Démo de la méthode sur un programme FICTIF (Candidat A). Aucun vrai candidat, aucune vraie mesure. */
+.outil{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start;padding:28px 0 48px}
+.outil h1{font-size:48px}
+.outil textarea{width:100%;min-height:118px;margin-top:22px;padding:16px 18px;border-radius:var(--r-md);border:1px solid var(--s-line);background:rgba(244,241,234,.05);color:var(--s-ink);font:17px/1.5 'DM Sans',sans-serif;resize:vertical}
+.outil textarea:focus{outline:2px solid var(--s-accent);outline-offset:1px}
+.exemples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:14px;color:var(--s-muted)}
+.exemples button{font:500 14px 'DM Sans',sans-serif;border:1px solid var(--s-line);background:none;color:var(--s-ink);border-radius:999px;padding:7px 14px;cursor:pointer}
+.exemples button:hover{background:rgba(244,241,234,.08)}
+.verdict{border:1px solid var(--s-line);border-radius:var(--r-lg);padding:26px 28px;min-height:330px}
+.badge{display:inline-block;font-size:14px;font-weight:600;padding:5px 14px;border-radius:999px}
+.badge.ok{background:#1f4f37;color:#9fe6c1}
+.badge.non{background:#4a2a1d;color:#f2b394}
+.verdict .cite{font:600 24px/1.4 'Playfair Display',Georgia,serif;margin:18px 0 12px}
+.verdict .src{font-size:14px;color:var(--s-muted)}
+.verdict .proche{margin-top:20px;padding-top:18px;border-top:1px solid var(--s-line);font-size:16px;line-height:1.6}
+.verdict .proche small{display:block;font-size:13px;color:var(--s-muted);margin-bottom:6px}
+ins{text-decoration:none;background:rgba(232,120,70,.35);border-radius:3px;padding:0 2px}
+del{text-decoration:line-through;color:#f2b394}
+mark{background:rgba(60,201,138,.28);color:inherit;border-radius:3px;padding:0 2px}
+.archive{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:32px}
+.page{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px}
+.page .num{font-size:13px;color:var(--muted)}
+.page h3{font:600 18px 'Playfair Display',Georgia,serif;margin:4px 0 10px}
+.page p{font-size:15px;line-height:1.55;margin-top:8px}
+.page p.vu{background:#e6f4ec;border-radius:6px;padding:4px 6px;margin-left:-6px;margin-right:-6px}
+.empreinte{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:28px;padding:18px 22px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line)}
+.empreinte code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;color:var(--ink)}
+.empreinte .etat{font-weight:600}
+.empreinte .etat.ok{color:var(--accent)}
+.empreinte .etat.non{color:var(--alerte)}
+.methode{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.methode div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px}
+.methode b{display:block;font:600 18px 'Playfair Display',Georgia,serif;margin-bottom:6px}
+.methode p{font-size:15px;color:var(--ink2);line-height:1.55}
+footer{padding:72px 0 56px;color:var(--muted);font-size:14px;display:grid;gap:8px}
+@media (max-width:900px){
+  .outil{grid-template-columns:1fr;gap:28px}.outil h1{font-size:34px}
+  .methode{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="scene">
+  <div class="wrap">
+    <div class="barre">
+      <a class="marque" href="/labo" title="Tous les outils du labo"><span class="retour" aria-hidden="true">←</span><span><b>ENOSI</b> Consulting · Labo</span></a>
+      <div class="date"><i></i>Exemple fictif : le Candidat A et son programme n'existent pas</div>
+    </div>
+    <div class="outil">
+      <div>
+        <div class="pastille">Présidentielle 2027 · la méthode, sur un programme inventé</div>
+        <h1>Citation, ou <em>résumé</em> ?</h1>
+        <p class="lead">Collez une phrase attribuée au Candidat A. La page la cherche <b>mot pour mot</b> dans son programme archivé. Un mot de différence, et ce n'est plus une citation.</p>
+        <label for="phrase" class="sr" style="position:absolute;left:-9999px">Phrase à vérifier</label>
+        <textarea id="phrase" spellcheck="false"></textarea>
+        <div class="exemples" role="group" aria-label="Exemples">
+          <span>Essayez :</span>
+          <button type="button" data-ex="0">la phrase exacte</button>
+          <button type="button" data-ex="1">une reprise par un média</button>
+          <button type="button" data-ex="2">un seul mot ajouté</button>
+        </div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <section>
+    <h2>Le programme archivé</h2>
+    <p class="sous">Le document est copié à une date donnée, puis on calcule son empreinte (SHA-256). La même empreinte prouve que le texte n'a pas bougé d'une virgule.</p>
+    <div class="empreinte">
+      <div><div style="font-size:13px;color:var(--muted)">Archive du 3 novembre 2026 · empreinte calculée dans votre navigateur</div><code id="hash">…</code></div>
+      <div><span class="etat ok" id="etat">Conforme à l'archive</span></div>
+      <button class="btn btn--2" type="button" id="modifie">Changer un mot du document</button>
+    </div>
+    <div class="archive" id="archive"></div>
+  </section>
+
+  <section>
+    <h2>La méthode</h2>
+    <div class="methode">
+      <div><b>1. Archiver</b><p>Chaque document officiel est copié à une date donnée, avec son empreinte.</p></div>
+      <div><b>2. Extraire</b><p>Les mesures sont relevées avec leur page ou leur section.</p></div>
+      <div><b>3. Retrouver</b><p>Une mesure n'est une citation que si on la retrouve mot pour mot. Sinon, c'est un résumé.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <div><b style="color:var(--ink)">Exemple fictif</b> : ni le Candidat A ni son programme n'existent. Toute ressemblance avec une mesure réelle serait fortuite.</div>
+    <div>L'outil réel, qui travaille sur les programmes officiels, est en cours de finalisation pour la campagne de 2027.</div>
+  </footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+// Programme FICTIF du Candidat A : chaque phrase porte sa page.
+const PROGRAMME = [
+  {page: 4, titre: "Travail", phrases: ["Exonérer d'impôt sur le revenu les heures supplémentaires, jusqu'à 5 000 euros par an et par salarié.", "Créer un compte unique pour la formation, utilisable tout au long de la carrière."]},
+  {page: 7, titre: "Logement", phrases: ["Construire 150 000 logements sociaux par an pendant le quinquennat.", "Plafonner les frais d'agence à un mois de loyer hors charges."]},
+  {page: 14, titre: "Entreprises", phrases: ["Créer un guichet unique pour toutes les démarches des entreprises de moins de dix salariés.", "Payer toutes les factures de l'État à trente jours, sous peine d'intérêts automatiques."]},
+  {page: 18, titre: "Énergie", phrases: ["Rénover chaque année 700 000 logements classés F ou G.", "Installer une borne de recharge dans chaque commune de plus de 2 000 habitants."]},
+  {page: 22, titre: "Budget", phrases: ["Ramener le déficit public sous 3 % du PIB en 2030.", "Financer la rénovation des logements par un fonds de 4 milliards d'euros par an."]},
+];
+const EXEMPLES = [
+  "Créer un guichet unique pour toutes les démarches des entreprises de moins de dix salariés.",
+  "Baisser les charges sur les heures supplémentaires.",
+  "Rénover chaque année 700 000 logements classés E, F ou G.",
+];
+// normalisation : casse, apostrophes et guillemets typographiques, espaces ; la ponctuation finale ne compte pas
+const norme = s => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[«»"“”]/g, "").replace(/\s+/g, " ").trim().replace(/[.;!?…]+$/, "").trim();
+const mots = s => norme(s).replace(/[,:]/g, " ").split(" ").filter(Boolean);
+const echappe = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+let modifie = false;
+const texteArchive = () => PROGRAMME.map(p => `Page ${p.page}. ${p.titre}\n` + p.phrases.map(f => modifie && f.startsWith("Créer un guichet") ? f.replace("dix", "vingt") : f).join("\n")).join("\n\n");
+
+function cherche(phrase) {
+  const q = norme(phrase);
+  if (!q) return null;
+  for (const p of PROGRAMME) for (const f of p.phrases) if (norme(f).includes(q)) return {trouve: true, page: p.page, phrase: f};
+  // sinon, la phrase la plus proche (mots en commun), pour montrer ce qui diffère
+  const qm = new Set(mots(phrase)); let best = null, sc = -1;
+  for (const p of PROGRAMME) for (const f of p.phrases) { const fm = mots(f), c = fm.filter(m => qm.has(m)).length / Math.max(fm.length, qm.size); if (c > sc) { sc = c; best = {page: p.page, phrase: f}; } }
+  return {trouve: false, ...best, score: sc};
+}
+// différence mot à mot (plus longue sous-suite commune) : <del> = absent de la phrase collée, <ins> = ajouté
+function diff(a, b) {
+  const A = a.split(" "), B = b.split(" "), n = A.length, m = B.length, L = Array.from({length: n + 1}, () => new Array(m + 1).fill(0));
+  const k = w => norme(w).replace(/[,:]/g, "");
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = k(A[i]) === k(B[j]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const o = []; let i = 0, j = 0;
+  while (i < n && j < m) { if (k(A[i]) === k(B[j])) { o.push(echappe(B[j])); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) o.push(`<del>${echappe(A[i++])}</del>`); else o.push(`<ins>${echappe(B[j++])}</ins>`); }
+  while (i < n) o.push(`<del>${echappe(A[i++])}</del>`); while (j < m) o.push(`<ins>${echappe(B[j++])}</ins>`);
+  return o.join(" ");
+}
+function verifie() {
+  const v = $('phrase').value, r = cherche(v), box = $('verdict');
+  document.querySelectorAll('.page p.vu').forEach(p => p.classList.remove('vu'));
+  if (!r) { box.innerHTML = `<span class="badge" style="border:1px solid var(--s-line);color:var(--s-muted)">En attente d'une phrase</span><p class="verdict src" style="margin-top:16px">Collez une phrase, ou essayez un des exemples.</p>`; return; }
+  const p = document.querySelector(`.page p[data-f="${CSS.escape(r.phrase)}"]`); if (p) p.classList.add('vu');
+  if (r.trouve) {
+    box.innerHTML = `<span class="badge ok">Citation retrouvée mot pour mot</span><p class="cite">« ${echappe(v.trim().replace(/^[«"“\s]+|[»"”\s]+$/g, ''))} »</p><p class="src">Programme du Candidat A, page ${r.page} · archive du 3 novembre 2026</p>`;
+  } else {
+    box.innerHTML = `<span class="badge non">Résumé : introuvable mot pour mot</span><p class="cite" style="font-family:'DM Sans',sans-serif;font-weight:500;font-size:20px">${echappe(v.trim())}</p><p class="src">Cette phrase sera affichée comme un résumé, jamais comme une citation.</p>`
+      + (r.score > .2 ? `<div class="proche"><small>Le passage le plus proche, page ${r.page} : <del>barré</del> = dans le programme, <ins>surligné</ins> = ajouté</small>${diff(r.phrase, v.trim())}</div>` : '');
+  }
+}
+async function empreinte() {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texteArchive()));
+  const hex = [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join('');
+  if (!window.REF) window.REF = hex;
+  $('hash').textContent = hex;
+  const ok = hex === window.REF;
+  $('etat').textContent = ok ? "Conforme à l'archive" : "Différente : ce texte n'est plus celui archivé le 3 novembre";
+  $('etat').className = 'etat ' + (ok ? 'ok' : 'non');
+}
+$('archive').innerHTML = PROGRAMME.map(p => `<div class="page"><div class="num">Page ${p.page}</div><h3>${p.titre}</h3>${p.phrases.map(f => `<p data-f="${echappe(f)}">${echappe(f)}</p>`).join('')}</div>`).join('');
+$('modifie').onclick = () => {
+  modifie = !modifie;
+  const p = document.querySelector('.page p[data-f^="Créer un guichet"]');
+  p.innerHTML = modifie ? 'Créer un guichet unique pour toutes les démarches des entreprises de moins de <mark>vingt</mark> salariés.' : echappe(p.dataset.f);
+  $('modifie').textContent = modifie ? "Revenir au texte archivé" : "Changer un mot du document";
+  empreinte();
+};
+document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => { $('phrase').value = EXEMPLES[+b.dataset.ex]; verifie(); });
+$('phrase').addEventListener('input', verifie);
+$('phrase').value = EXEMPLES[1]; verifie(); empreinte();
+</script>
+</body>
+</html>
