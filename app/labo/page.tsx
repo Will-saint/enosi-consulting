@@ -7,7 +7,7 @@ import "./fondu.css";
 
 const VERT = "#1a9e5c";
 const SERIF = "'Playfair Display', Georgia, serif";
-const description = "Des outils que nous avons construits, sur des données publiques réelles : défaillances d'entreprises, prix de l'électricité, immobilier, point mort d'un jeu vidéo, présidentielle, recherche de missions.";
+const description = "Des outils que nous avons construits, sur des données publiques réelles : défaillances d'entreprises, prix de l'électricité, immobilier, point mort d'un jeu vidéo, recherche de missions.";
 
 export const metadata: Metadata = {
   title: "Le labo — Enosi Consulting",

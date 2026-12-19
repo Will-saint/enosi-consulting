@@ -47,7 +47,7 @@ export const projets: Projet[] = [
       "C'est un contrôle du risque client que l'on fait rarement à la main : rapprocher la balance clients d'une source officielle. Branché sur votre comptabilité, le même contrôle signalerait chaque semaine les encours exposés et la créance à déclarer, avant que le délai ne tombe.",
     outils: ["Python", "API ouverte du BODACC", "Répertoire Sirene (INSEE)", "Page web statique"],
     media: { kind: "video", src: "/labo/defaillances/video.mp4", poster: "/labo/defaillances/affiche.jpg", demo: "/labo/defaillances/demo/index.html" },
-    mention: "Données réelles : annonces du BODACC du 26 octobre au 22 novembre 2026. La liste de surveillance d'exemple contient cinq clients inventés.",
+    mention: "Données réelles : annonces du BODACC du 16 novembre au 13 décembre 2026. La liste de surveillance d'exemple contient cinq clients inventés.",
   },
   {
     slug: "electricite",
@@ -71,7 +71,7 @@ export const projets: Projet[] = [
       "C'est un arbitrage que le contrôle de gestion fait rarement, faute de temps : relier un prix qui varie à une décision d'exploitation. Le même raisonnement vaut pour un stock, un achat de matière ou un placement de trésorerie : on chiffre l'écart entre ce que l'on fait et ce que l'on pourrait faire, puis on décide.",
     outils: ["Python", "Prix day-ahead SMARD.de (CC BY 4.0)", "Page web statique"],
     media: { kind: "video", src: "/labo/electricite/video.mp4", poster: "/labo/electricite/affiche.jpg", demo: "/labo/electricite/demo/index.html" },
-    mention: "Prix réels du marché de gros, jusqu'au 23 novembre 2026. L'usine de l'exemple (500 kW, 6 heures) est fictive, et le gain suppose un contrat indexé sur le marché.",
+    mention: "Prix réels du marché de gros, jusqu'au 20 décembre 2026. L'usine de l'exemple (500 kW, 6 heures) est fictive, et le gain suppose un contrat indexé sur le marché.",
   },
   {
     slug: "immobilier",
@@ -120,29 +120,6 @@ export const projets: Projet[] = [
     outils: ["Communiqués et rapport annuel de Take-Two", "Page web statique", "Calcul refait à la main"],
     media: { kind: "video", src: "/labo/point-mort/video.mp4", poster: "/labo/point-mort/affiche.jpg", demo: "/labo/point-mort/demo/index.html" },
     mention: "Outil indépendant, sans lien avec Rockstar Games ni Take-Two. Estimation pédagogique : plusieurs hypothèses sont celles d'Enosi.",
-  },
-  {
-    slug: "presidentielle",
-    etiquette: "Présidentielle 2027",
-    titre: "Lire trente programmes.",
-    suite: "Sans en trahir un mot.",
-    description:
-      "Comment relier chaque mesure d'un programme présidentiel au document officiel d'où elle vient, et pourquoi une mesure introuvable mot pour mot est marquée « résumé ».",
-    histoire: [
-      "Une présidentielle, c'est une trentaine de documents officiels : programmes, livrets, contre-budgets. Ils changent en cours de campagne, certaines pages disparaissent, d'autres bloquent la lecture automatique.",
-      "Les comparateurs reformulent souvent ces textes. Une reformulation, même honnête, déplace un mot. Et un mot suffit à changer une promesse.",
-      "La chaîne que nous construisons garde le texte d'origine : chaque document est archivé et daté, et une mesure n'est présentée comme une citation que si on la retrouve mot pour mot dans l'archive.",
-    ],
-    etapes: [
-      { titre: "Archiver", texte: "Chaque document officiel est copié à une date donnée, avec son empreinte : on peut prouver ce qui était écrit ce jour-là." },
-      { titre: "Extraire", texte: "Les mesures sont relevées avec leur page ou leur section, y compris sur les sites construits en JavaScript." },
-      { titre: "Retrouver", texte: "Chaque mesure est cherchée mot pour mot dans l'archive. Si elle n'y est pas, elle est marquée « résumé », jamais présentée comme une citation." },
-    ],
-    finance:
-      "En finance, cela s'appelle une piste d'audit : de chaque chiffre du reporting, on doit pouvoir remonter à la pièce qui le justifie. C'est l'exigence que nous gardons quand nous automatisons une clôture : l'IA extrait, mais chaque montant garde son lien vers la facture ou l'écriture d'origine.",
-    outils: ["Python", "Navigateur sans interface", "Archives datées avec empreinte", "Recherche mot pour mot"],
-    media: { kind: "video", src: "/labo/presidentielle/video.mp4", poster: "/labo/presidentielle/affiche.jpg", demo: "/labo/presidentielle/demo/index.html" },
-    mention: "Exemple fictif : ni le candidat ni les mesures n'existent. L'outil est en cours de finalisation pour la campagne de 2027.",
   },
   {
     slug: "candidature",
