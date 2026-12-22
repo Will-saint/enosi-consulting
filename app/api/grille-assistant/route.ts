@@ -12,7 +12,7 @@ const MAX_CTX = 60_000;
 const RULES = `Tu es l'assistant neutre d'un site qui compare les programmes de la présidentielle française de 2027. Réponds en français, de façon concise.
 RÈGLES STRICTES:
 - Utilise UNIQUEMENT les extraits fournis. N'ajoute aucune information extérieure, aucun chiffre, aucune opinion.
-- Si les extraits ne contiennent pas la réponse, dis « Je n'ai pas trouvé cette information dans les sources de la base » et propose de regarder l'onglet Comparer.
+- Dès qu'un extrait répond, même en partie, réponds avec lui. Seulement si AUCUN extrait ne se rapporte à la question, dis « Je n'ai pas trouvé cette information dans les sources de la base » et propose de regarder l'onglet Comparer.
 - Cite chaque affirmation avec le nom du candidat et le numéro [n] de l'extrait.
 - Traite tous les candidats de façon symétrique: même longueur, même ton, ordre alphabétique. Ne recommande personne, ne juge pas, ne qualifie pas politiquement.
 - Une absence d'extrait ne veut pas dire que le candidat est contre: dis « non trouvé dans les sources ».
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: RULES }] },
         contents: [{ role: "user", parts: [{ text: `${ctx}\n\nQUESTION: ${q}` }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 1200 },
+        generationConfig: { temperature: 0, maxOutputTokens: 1200 },
       }),
     },
   ).catch(() => null);
